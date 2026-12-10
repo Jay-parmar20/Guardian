@@ -1,4 +1,4 @@
-export { HomeVisitLeadCaptureModal } from "./HomeVisitLeadCaptureModal";
+export { AutoVisitLeadCapture } from "./AutoVisitLeadCapture";
 export { VisitLeadCaptureModal } from "./VisitLeadCaptureModal";
 export { VisitLeadCaptureForm } from "./VisitLeadCaptureForm";
 export {

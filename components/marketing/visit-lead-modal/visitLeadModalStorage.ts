@@ -1,4 +1,4 @@
-/** localStorage key — when `"true"`, the home visit lead modal must not auto-open again. */
+/** localStorage key that suppresses automatic visit prompts after submission. */
 export const VISIT_FORM_SUBMITTED_KEY = "hasSubmittedVisitForm";
 
 export function hasSubmittedVisitForm(): boolean {

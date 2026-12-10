@@ -489,8 +489,8 @@ export const TestimonialCard = memo(function TestimonialCard({
 		>
 			{isVideo && youtubeVideoId ? (
 				/* VIDEO TESTIMONIAL */
-				<div className="relative flex min-h-0 flex-1 p-[15px]">
-					<div className="relative min-h-[260px] w-full overflow-hidden bg-black sm:min-h-[300px] lg:min-h-[314px]">
+				<div className="relative flex min-h-0 flex-1 p-[10px] sm:p-[15px]">
+					<div className="relative aspect-video w-full overflow-hidden bg-black sm:aspect-auto sm:min-h-[300px] lg:min-h-[314px]">
 						{isPlaying ? (
 							<iframe
 								src={`https://www.youtube-nocookie.com/embed/${youtubeVideoId}?autoplay=1&rel=0`}

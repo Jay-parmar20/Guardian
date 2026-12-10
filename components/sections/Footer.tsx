@@ -36,6 +36,10 @@ const locations = [
 		address:
 			"The Guardians Real Estate Advisory, 708, 7th floor, Gera's Imperium Grand, Patto Centre, Panjim, Goa 403001",
 	},
+	{
+		label: "Delhi",
+		address: "Provide address",
+	},
 ] as const;
 const accordionPanelCls =
 	"overflow-hidden transition-all duration-300 ease-in-out";
@@ -78,7 +82,6 @@ const footerMediaItems: FooterPopoverItem[] = [
 	{ label: "Newsroom", href: "/newsroom" },
 	{ label: "Blog", href: "/blog" },
 	{ label: "Magazine", href: "/magazine" },
-	{ label: "Gazette", href: "/gazette" },
 ];
 
 /**

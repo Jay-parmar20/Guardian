@@ -50,15 +50,13 @@ const STATS: AnimatedStat[] = [
 function AnimatedStatValue({
 	stat,
 	animate,
-	index,
 }: {
 	stat: AnimatedStat;
 	animate: boolean;
-	index: number;
 }) {
 	const count = useCountUp(stat.end, animate, {
-		duration: 1800,
-		delay: index * 100,
+		duration: 1100,
+		delay: 0,
 	});
 
 	let value: string;
@@ -274,26 +272,31 @@ export function DeveloperServicesSection({
 								{/* Value */}
 								<div
 									className="
-										n-bold
-										w-fit
-										whitespace-nowrap
-										tabular-nums
-										leading-none
-										tracking-normal
-										text-brand-footer
-
-										text-[24px]
-
-										sm:text-[36px]
-										md:text-[44px]
-										lg:text-[56px]
-									"
+    n-bold
+    relative
+    w-fit
+    whitespace-nowrap
+    tabular-nums
+    leading-none
+    tracking-normal
+    text-brand-footer
+    text-[24px]
+    sm:text-[36px]
+    md:text-[44px]
+    lg:text-[56px]
+  "
 								>
-									<AnimatedStatValue
-										stat={stat}
-										animate={statsInView}
-										index={i}
-									/>
+									{/* Reserve final number width to prevent layout shifting */}
+									<span aria-hidden="true" className="invisible block">
+										{stat.prefix ?? ""}
+										{stat.end.toLocaleString("en-US")}
+										{stat.suffix ?? ""}
+									</span>
+
+									{/* Animated counter */}
+									<span className="absolute inset-0">
+										<AnimatedStatValue stat={stat} animate={statsInView} />
+									</span>
 								</div>
 
 								{/* Label */}

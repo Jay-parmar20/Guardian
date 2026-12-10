@@ -5,8 +5,6 @@ import type {
 	PartnersSectionContent,
 } from "@/data/audience-marketing";
 import { Container } from "@/components/common/Container";
-import { MarketingEnquireLink } from "@/components/ui/MarketingEnquireLink";
-import { marketingSection } from "@/styles/marketingClasses";
 import { cn } from "@/utils/cn";
 import Image from "next/image";
 
@@ -26,6 +24,19 @@ export function PartnersSection({
 	content: PartnersSectionContent;
 	headingClassName?: string;
 }) {
+	// Combine all logos and remove duplicates
+	const allLogos = [...content.row1, ...content.row2];
+
+	const uniqueLogos = Array.from(
+		new Map(allLogos.map((logo) => [logo.src, logo])).values(),
+	);
+
+	// First 8 logos in row 1
+	const firstRow = uniqueLogos.slice(0, 8);
+
+	// Next 8 logos in row 2
+	const secondRow = uniqueLogos.slice(8, 16);
+
 	return (
 		<section
 			className={cn(
@@ -33,33 +44,37 @@ export function PartnersSection({
 			)}
 			aria-labelledby="partners-heading"
 		>
+			{/* PARTNERS MARQUEE */}
 			<ScrollReveal direction="up" delay={0.08} distance={24}>
 				<div className="relative mt-0 overflow-x-clip">
 					<div className="space-y-5">
-						<LogoRow items={[...content.row1]} direction="lr" />
-						<LogoRow items={[...content.row2]} direction="rl" />
+						{/* First 8 logos */}
+						<LogoRow items={firstRow} direction="lr" />
+
+						{/* Next 8 logos */}
+						<LogoRow items={secondRow} direction="rl" />
 					</div>
 				</div>
 			</ScrollReveal>
 
+			{/* CTA */}
 			<Container>
 				<StaggerContainer
 					className="
-		mt-8
-		flex
-		w-full
-		flex-col
-		items-center
-		justify-center
-		gap-4
-		px-4
-
-		sm:mt-16
-		sm:flex-row
-		sm:flex-wrap
-		sm:gap-6
-		sm:px-1
-	"
+            mt-8
+            flex
+            w-full
+            flex-col
+            items-center
+            justify-center
+            gap-4
+            px-4
+            sm:mt-16
+            sm:flex-row
+            sm:flex-wrap
+            sm:gap-6
+            sm:px-1
+          "
 					staggerChildren={0.14}
 				>
 					<ScrollReveal direction="up" delay={0.08} distance={20}>
@@ -84,17 +99,27 @@ export function PartnersSection({
 	);
 }
 
-/** Two identical halves (each half = repeated logo sets) so translate -50% loops without a visible seam. */
+/**
+ * Build seamless infinite marquee.
+ * Repeats only the logos assigned to each row.
+ */
 function buildMarqueeLoop(items: readonly PartnerLogo[]) {
 	if (items.length === 0) return [];
+
 	const repeatsPerHalf = items.length <= 4 ? 4 : 2;
+
 	const half: PartnerLogo[] = [];
+
 	for (let r = 0; r < repeatsPerHalf; r++) {
 		half.push(...items);
 	}
+
 	return [...half, ...half];
 }
 
+/**
+ * Individual marquee row.
+ */
 function LogoRow({
 	items,
 	direction,
@@ -104,8 +129,14 @@ function LogoRow({
 }) {
 	const loop = buildMarqueeLoop(items);
 
+	if (loop.length === 0) return null;
+
 	return (
-		<div className="partners-marquee__viewport" aria-hidden role="presentation">
+		<div
+			className="partners-marquee__viewport"
+			aria-hidden="true"
+			role="presentation"
+		>
 			<ul
 				className={cn(
 					"partners-marquee__track",
@@ -124,8 +155,10 @@ function LogoRow({
 	);
 }
 
-/** Figma: outer card 223×95 (w×h); inner padding 20px horizontal, 10px vertical. */
-
+/**
+ * Partner logo card.
+ * All logos are displayed in black using brightness-0.
+ */
 function LogoTile({
 	item,
 	decorative,
@@ -141,25 +174,28 @@ function LogoTile({
 				"w-[8.5rem] sm:w-[9.5rem] md:w-[10.75rem] lg:w-[13.9375rem]",
 			)}
 		>
-			{/* Consistent inner spacing for every logo */}
 			<div
 				className="
-					absolute
-					inset-[12px_16px]
-					sm:inset-[14px_20px]
-					lg:inset-[16px_24px]
-				"
+          absolute
+          inset-[12px_16px]
+          sm:inset-[14px_20px]
+          lg:inset-[16px_24px]
+        "
 			>
 				<Image
 					src={item.src}
 					alt={decorative ? "" : item.alt}
 					fill
 					sizes="
-						(max-width: 639px) 136px,
-						(max-width: 768px) 160px,
-						223px
-					"
-					className="object-contain object-center"
+            (max-width: 639px) 136px,
+            (max-width: 768px) 160px,
+            223px
+          "
+					className="
+            object-contain
+            object-center
+            brightness-0
+          "
 				/>
 			</div>
 		</div>

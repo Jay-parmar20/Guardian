@@ -101,7 +101,6 @@ export function VisitLeadCaptureModal({
           <div
             key="visit-lead-stage"
             className="pointer-events-none fixed inset-0 z-[101] flex items-center justify-center px-4 py-8 sm:px-6"
-            aria-hidden
           >
             <motion.div
               ref={panelRef}

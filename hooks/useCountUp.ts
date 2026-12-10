@@ -4,47 +4,57 @@ import { useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 
 type Options = {
-  duration?: number;
-  delay?: number;
+	duration?: number;
+	delay?: number;
 };
 
-/**
- * Ease-out cubic. When `active` is false, returns 0. Honors prefers-reduced-motion
- * by jumping to `end` (no animation).
- */
 export function useCountUp(
-  end: number,
-  active: boolean,
-  { duration = 1700, delay = 0 }: Options = {},
+	end: number,
+	active: boolean,
+	{ duration = 1100, delay = 0 }: Options = {},
 ) {
-  const prefersReducedMotion = useReducedMotion();
-  const [value, setValue] = useState(0);
+	const prefersReducedMotion = useReducedMotion();
+	const [value, setValue] = useState(0);
 
-  useEffect(() => {
-    if (!active || prefersReducedMotion) return;
+	useEffect(() => {
+		if (!active || prefersReducedMotion) return;
 
-    let raf = 0;
-    const startAt = performance.now() + delay;
+		let raf = 0;
+		let startTime: number | null = null;
+		let lastValue = -1;
 
-    const tick = (now: number) => {
-      if (now < startAt) {
-        raf = requestAnimationFrame(tick);
-        return;
-      }
-      const t0 = startAt;
-      const elapsed = now - t0;
-      const p = Math.min(elapsed / duration, 1);
-      const eased = 1 - (1 - p) ** 3;
-      setValue(Math.round(end * eased));
-      if (p < 1) raf = requestAnimationFrame(tick);
-      else setValue(end);
-    };
+		const tick = (now: number) => {
+			if (startTime === null) {
+				startTime = now + delay;
+			}
 
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [active, end, duration, delay, prefersReducedMotion]);
+			if (now < startTime) {
+				raf = requestAnimationFrame(tick);
+				return;
+			}
 
-  if (!active) return 0;
-  if (prefersReducedMotion) return end;
-  return value;
+			const progress = Math.min((now - startTime) / Math.max(duration, 1), 1);
+
+			const eased = 1 - Math.pow(1 - progress, 3);
+			const nextValue = Math.round(end * eased);
+
+			if (nextValue !== lastValue) {
+				lastValue = nextValue;
+				setValue(nextValue);
+			}
+
+			if (progress < 1) {
+				raf = requestAnimationFrame(tick);
+			}
+		};
+
+		raf = requestAnimationFrame(tick);
+
+		return () => cancelAnimationFrame(raf);
+	}, [active, end, duration, delay, prefersReducedMotion]);
+
+	if (!active) return 0;
+	if (prefersReducedMotion) return end;
+
+	return value;
 }

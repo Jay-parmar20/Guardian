@@ -2,11 +2,9 @@
 
 import { ScrollReveal } from "@/components/animations/ScrollReveal";
 import { Container } from "@/components/common/Container";
-import { CarouselControls } from "@/components/ui/CarouselControls";
 import { cn } from "@/utils/cn";
-import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
-import { useState } from "react";
+import { motion } from "framer-motion";
 
 type ReasonCard = {
 	id: string;
@@ -83,10 +81,8 @@ export function ReasonCard({
 		<motion.div
 			className={cn(
 				isMobile
-					? "relative h-[min(88vw,360px)] w-full overflow-hidden bg-white"
-					: [
-							"group relative min-h-[200px] min-w-0 shrink basis-0 overflow-hidden bg-white sm:min-h-0",
-						],
+					? "relative h-[150px] w-full overflow-hidden bg-white"
+					: "group relative min-h-[200px] min-w-0 shrink basis-0 overflow-hidden bg-white sm:min-h-0",
 			)}
 			style={
 				isMobile
@@ -153,17 +149,27 @@ export function ReasonCard({
 			</div>
 
 			{/* Content */}
-			<div className="absolute inset-x-0 bottom-0 z-10 p-5">
+			<div
+				className={cn(
+					"absolute z-10",
+					isMobile
+						? "inset-0 flex flex-col items-center justify-center px-5 text-center"
+						: "inset-x-0 bottom-0 p-5",
+				)}
+			>
 				<h3
 					className={cn(
-						"n-bold text-xl leading-snug text-brand-text-primary",
-						!isMobile && [
-							"transform-gpu",
-							"transition-transform",
-							"duration-500",
-							"ease-[cubic-bezier(0.22,1,0.36,1)]",
-							"group-hover:-translate-y-0.5",
-						],
+						"n-bold text-brand-text-primary",
+						isMobile
+							? "w-full text-center text-[20px] leading-[28px]"
+							: [
+									"text-xl leading-snug",
+									"transform-gpu",
+									"transition-transform",
+									"duration-500",
+									"ease-[cubic-bezier(0.22,1,0.36,1)]",
+									"group-hover:-translate-y-0.5",
+								],
 					)}
 				>
 					{card.title}
@@ -200,71 +206,24 @@ export function ReasonCard({
 	);
 }
 
-function ReasonsToJoinMobileCarousel() {
-	const [activeIndex, setActiveIndex] = useState(0);
-	const [direction, setDirection] = useState<1 | -1>(1);
-
-	const activeCard = REASONS[activeIndex]!;
-
-	const goPrev = () => {
-		setDirection(-1);
-
-		setActiveIndex((i) => (i - 1 + REASONS.length) % REASONS.length);
-	};
-
-	const goNext = () => {
-		setDirection(1);
-
-		setActiveIndex((i) => (i + 1) % REASONS.length);
-	};
-
+function ReasonsToJoinMobileStack() {
 	return (
-		<div
-			className="mt-8 sm:hidden"
-			aria-roledescription="carousel"
-			aria-label="Reasons to join"
-		>
-			<div className="overflow-hidden">
-				<AnimatePresence initial={false} mode="sync" custom={direction}>
-					<motion.div
-						key={activeCard.id}
-						custom={direction}
-						initial={{
-							opacity: 0,
-							x: direction === 1 ? 24 : -24,
-						}}
-						animate={{
-							opacity: 1,
-							x: 0,
-						}}
-						exit={{
-							opacity: 0,
-							x: direction === 1 ? -24 : 24,
-						}}
-						transition={{
-							duration: 0.4,
-							ease: [0.22, 1, 0.36, 1],
-						}}
-						style={{
-							willChange: "transform, opacity",
-						}}
-					>
-						<ReasonCard card={activeCard} variant="mobile" />
-					</motion.div>
-				</AnimatePresence>
-			</div>
-
-			<CarouselControls
-				currentIndex={activeIndex}
-				total={REASONS.length}
-				onPrev={goPrev}
-				onNext={goNext}
-				prevLabel="Previous reason"
-				nextLabel="Next reason"
-				className="mt-6 w-full justify-center gap-4"
-				buttonClassName="cursor-pointer border-0 bg-transparent hover:bg-black/[0.04]"
-				counterClassName="n-reg text-sm text-[#161616]"
-			/>
+		<div className="mt-8 flex flex-col gap-5 sm:hidden">
+			{REASONS.map((card, index) => (
+				<motion.div
+					key={card.id}
+					initial={{ opacity: 0, y: 20 }}
+					whileInView={{ opacity: 1, y: 0 }}
+					viewport={{ once: true, amount: 0.2 }}
+					transition={{
+						duration: 0.5,
+						delay: index * 0.08,
+						ease: [0.22, 1, 0.36, 1],
+					}}
+				>
+					<ReasonCard card={card} variant="mobile" />
+				</motion.div>
+			))}
 		</div>
 	);
 }
@@ -282,7 +241,7 @@ export function ReasonsToJoin() {
 					</h2>
 				</ScrollReveal>
 
-				<ReasonsToJoinMobileCarousel />
+				<ReasonsToJoinMobileStack />
 
 				<ScrollReveal
 					className={cn(

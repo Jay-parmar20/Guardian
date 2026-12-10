@@ -114,13 +114,6 @@ export function AudienceMarketingPage({
 						</div>
 					</>
 				) : null}
-
-				{content.awards ? (
-					<AwardsSection
-						content={content.awards}
-						isBuyer={content.hero.isBuyer}
-					/>
-				) : null}
 			</div>
 		</div>
 	);
