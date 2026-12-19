@@ -71,5 +71,81 @@ export function homePartnerLogoFromGroup(group: number): {
 }
 
 /** All colour logos in `public/images/Colour logos/` (Asset 233–287). */
-export const PARTNERS_GRID_LOGOS: readonly PartnersGridLogo[] =
-	buildPartnersGridLogos();
+// export const PARTNERS_GRID_LOGOS: readonly PartnersGridLogo[] =
+// 	buildPartnersGridLogos();
+
+const existingLogos = buildPartnersGridLogos();
+
+const goelGangaLogo: PartnersGridLogo = {
+	id: "goel-ganga-group",
+	name: "Goel Ganga Group",
+	src: "/images/partners/logos/goel-ganga-group.jpg",
+};
+
+const assetOrder = [
+	283,
+	284,
+	282,
+	286,
+	287,
+	261,
+	275,
+	277,
+	280,
+	278,
+	272,
+	273,
+	260,
+	259,
+	253,
+	254,
+	255,
+	256,
+	262,
+	258,
+	252,
+	251,
+	250,
+	249,
+	248,
+	245,
+	247,
+	246,
+	244,
+	268,
+	257,
+	goelGangaLogo,
+	264,
+	266,
+	265,
+	285,
+	281,
+	274,
+	279,
+	276,
+	241,
+	239,
+	240,
+	243,
+	242,
+	234,
+	236,
+	235,
+	237,
+	238,
+	271,
+	270,
+	269,
+	263,
+	267,
+	233, // Four Seasons, kept at the end
+];
+
+export const PARTNERS_GRID_LOGOS: readonly PartnersGridLogo[] = assetOrder.map(
+	(asset) => {
+		if (typeof asset === "number") {
+			return existingLogos[asset - COLOUR_LOGO_FIRST_ASSET];
+		}
+		return asset;
+	},
+);

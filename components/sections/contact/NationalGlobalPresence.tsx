@@ -39,6 +39,13 @@ const LOCATIONS: Location[] = [
 		embedUrl:
 			"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3640.0!2d55.2730!3d25.1863!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e5f682d79f79769%3A0x775f469534962029!2sLake%20Central%20Tower!5e0!3m2!1sen!2ae!4v1700000000000",
 	},
+	{
+		name: "Delhi",
+		address:
+			"Emaar Digital Greens Tower B, Unit No. 812/814, Sector 61, Gurugram - 122001",
+		embedUrl:
+			"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3509.154702835326!2d77.0928229754929!3d28.414588475784335!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390d230071d1427d%3A0x703ad6581d064b3f!2sEmmar%20Digital%20Greens%20Emaar%20Tower-A!5e0!3m2!1sen!2sin!4v1797595996951!5m2!1sen!2sin",
+	},
 ];
 
 function ActiveLocationArrow({ active }: { active: boolean }) {

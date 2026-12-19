@@ -38,7 +38,8 @@ const locations = [
 	},
 	{
 		label: "Delhi",
-		address: "Provide address",
+		address:
+			"Emaar Digital Greens Tower B, Unit No. 812/814, Sector 61, Gurugram - 122001",
 	},
 ] as const;
 const accordionPanelCls =
