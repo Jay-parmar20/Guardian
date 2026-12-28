@@ -726,7 +726,7 @@ function DesktopFooter() {
 											href="/global-network"
 											className="inline-flex items-center text-white transition-colors hover:text-white/80"
 										>
-											Global Networks
+											Projects
 										</Link>
 
 										<span

@@ -4,10 +4,11 @@ import type {
 } from "./audience-marketing-types";
 import {
 	CONTACT,
-	DEFAULT_READ_MORE,
+	// DEFAULT_READ_MORE,
 	DEVELOPER_SERVICES,
 	partnersBand,
 } from "./audience-marketing-shared";
+import { homeCaseStudies } from "./home-case-studies";
 
 type AwardImageEntry = {
 	file: string;
@@ -210,6 +211,8 @@ export const HOME_MARKETING_PAGE = {
 			},
 		],
 	},
+
+	/*
 	ourWork: {
 		sectionTitle: "OUR WORK",
 		...DEFAULT_READ_MORE,
@@ -259,6 +262,14 @@ export const HOME_MARKETING_PAGE = {
 				],
 			},
 		],
+	},
+	*/
+
+	caseStudies: {
+		sectionTitle: "CASE STUDIES",
+		readMoreHref: "/projects",
+		readMoreLabel: "Know More",
+		slides: homeCaseStudies,
 	},
 	partners: partnersBand("PARTNERS AND CLIENTS", " "),
 	awards: {

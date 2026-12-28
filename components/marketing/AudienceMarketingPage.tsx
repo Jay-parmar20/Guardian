@@ -9,6 +9,7 @@ import { PartnersSection } from "@/components/developer/PartnersSection";
 import { TestimonialsSection } from "@/components/developer/TestimonialsSection";
 import { AudienceHero } from "@/components/marketing/AudienceHero";
 import { AudienceServicesBand } from "@/components/marketing/AudienceServicesBand";
+import { HomeCaseStudies } from "@/components/marketing/HomeCaseStudies";
 import { HomeStickyScrollCopy } from "@/components/marketing/HomeStickyScrollCopy";
 import { AudienceStatsSection } from "@/components/marketing/AudienceStatsSection";
 import { WhyDevelopersChooseGuardians } from "@/components/sections/WhyDevelopersChooseGuardians";
@@ -66,6 +67,10 @@ export function AudienceMarketingPage({
 					)
 				) : null}
 				{content.stickyScroll ? <WhyDevelopersChooseGuardians /> : null}
+
+				{content.caseStudies && (
+					<HomeCaseStudies content={content.caseStudies} />
+				)}
 
 				{content.ourWork ? (
 					content.stickyScroll ? (

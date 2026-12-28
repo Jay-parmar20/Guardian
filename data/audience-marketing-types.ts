@@ -1,3 +1,5 @@
+import type { CaseStudiesContent } from "./home-case-studies";
+
 export type DeveloperServiceCard = {
   id: string;
   title: string;
@@ -156,6 +158,7 @@ export type MarketingPageContent = {
   heroHeightPx?: number;
   heroMobileHeightPx?: number;
   services?: ServicesBandContent;
+  caseStudies?: CaseStudiesContent;
   ourWork?: OurWorkBandContent;
   landmark?: LandmarkSectionContent;
   stats?: StatsSectionContent;

@@ -21,7 +21,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { OutlineArrowButton } from "../common/OutlineArrowButton";
 
-type ProjectsStage = "Ongoing" | "Completed";
+type ProjectsStage = "All" | "Ongoing" | "Completed";
 
 export type { MarketingHeroNegativeContentShift } from "@/utils/heroNegativePadding";
 import type { MarketingHeroNegativeContentShift } from "@/utils/heroNegativePadding";
@@ -1429,14 +1429,10 @@ function ProjectsHeroSection({
 	);
 	const cfg = getMarketingHeroConfig("projects") as {
 		variant: string;
-		subtitle: string;
 		images: { ongoing: string; completed: string };
 	};
-	const src = stage === "Completed" ? cfg.images.completed : cfg.images.ongoing;
-	const fallbackSrc =
-		stage === "Completed"
-			? LOCAL_IMAGES.projectCompleted
-			: LOCAL_IMAGES.tgreaHero;
+	const src = cfg.images.completed;
+	const fallbackSrc = LOCAL_IMAGES.projectCompleted;
 	const [displaySrc, setDisplaySrc] = useState(src);
 
 	useEffect(() => {
@@ -1444,14 +1440,22 @@ function ProjectsHeroSection({
 	}, [src]);
 
 	return (
+		// 		<section
+		//   className={cn(
+		//     marketingFirstSectionHeightClass(heightPx),
+		//     "relative isolate flex flex-col overflow-hidden md:flex ",
+		//     heroNavOverlapClass(shiftUnderHeader, shiftTillSearch),
+		//     className,
+		//   )}
+		//   style={marketingFirstSectionHeightStyle(heightPx)}
+		// ></section>
 		<section
 			className={cn(
-				marketingFirstSectionHeightClass(heightPx),
-				"relative isolate flex flex-col overflow-hidden md:flex ",
-				heroNavOverlapClass(shiftUnderHeader, shiftTillSearch),
+				"relative isolate flex w-full flex-col overflow-hidden",
+				"h-[350px] sm:h-[400px]",
+				"lg:h-auto lg:aspect-[1440/550]",
 				className,
 			)}
-			style={marketingFirstSectionHeightStyle(heightPx)}
 		>
 			<div className="hero-projects-stage-bg" aria-hidden>
 				<div className="hero-projects-stage-bg__photo">
@@ -1473,44 +1477,31 @@ function ProjectsHeroSection({
 
 			<div
 				className={cn(
-					"relative z-10 flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-2 px-4 pb-8 text-center sm:justify-start sm:gap-2 sm:px-8 sm:pb-14 md:px-10",
+					"relative z-10 flex w-full min-w-0 flex-1 flex-col items-center justify-start gap-2 px-4 pb-8 text-center sm:gap-2 sm:px-8 sm:pb-14 md:px-10",
 					contentPad.className,
 				)}
 				style={contentPad.style}
 			>
-				<div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col items-start gap-1 text-left sm:gap-2">
-					<ScrollReveal
-						direction="up"
-						delay={0.04}
-						distance={24}
-						className="flex w-full justify-center justify-content-center"
+				<ScrollReveal
+					direction="up"
+					delay={0.04}
+					distance={24}
+					className="w-full"
+				>
+					<h1
+						className={cn(
+							"qs-reg mx-auto w-full text-center uppercase text-[#202225]",
+							"text-[clamp(26px,7vw,34px)] leading-[1.1]",
+							"sm:text-[40px] md:text-[50px]",
+							"lg:text-[clamp(48px,4.85vw,70px)]",
+							"lg:leading-[1.05]",
+							"tracking-[0.025em]",
+						)}
 					>
-						<h1
-							className={marketingHeroTitleClass(
-								HERO_TITLE_CLAMP_PROJECTS,
-								"tracking-[0.04em] text-[#0a0a0a] lg:tracking-[0.06em]",
-							)}
-						>
-							<span className="inline-block whitespace-normal tracking-[0.04em] sm:whitespace-nowrap sm:tracking-[0.07em]">
-								{stage} Projects
-							</span>
-						</h1>
-					</ScrollReveal>
-					<ScrollReveal
-						direction="up"
-						delay={0.12}
-						distance={20}
-						className="flex w-full justify-center justify-content-center"
-					>
-						<p
-							className={marketingHeroSubtitleClass(
-								"flex w-full justify-center px-1 text-black",
-							)}
-						>
-							{cfg.subtitle}
-						</p>
-					</ScrollReveal>
-				</div>
+						Our Landmark
+						<br className="sm:hidden" /> Projects
+					</h1>
+				</ScrollReveal>
 			</div>
 		</section>
 	);

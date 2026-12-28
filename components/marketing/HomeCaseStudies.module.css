@@ -1,0 +1,265 @@
+.section {
+	--gutter: clamp(1rem, 2vw, 2rem);
+	width: 100%;
+	overflow: hidden;
+	padding-block: clamp(3rem, 6.9vw, 6.25rem) clamp(3rem, 5.7vw, 5.125rem);
+	text-align: center;
+	background: white;
+	color: #202225;
+}
+
+.section h2 {
+	margin-bottom: clamp(1.75rem, 3.4vw, 3.125rem);
+	font-size: clamp(2rem, 3.5vw, 3.25rem);
+	line-height: 1.08;
+	text-transform: uppercase;
+}
+
+.track {
+	position: relative;
+	width: min(83.1%, 90rem);
+	margin-inline: auto;
+}
+
+.viewport {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	overflow: hidden;
+	background: #283340;
+}
+
+.card {
+	grid-area: 1 / 1;
+	display: grid;
+	grid-template-columns: 59.4% minmax(0, 1fr);
+	min-height: clamp(25rem, 31.875vw, 35rem);
+	background: #283340;
+	color: white;
+	text-align: left;
+}
+
+.visual,
+.copy {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+}
+
+/* The original presentations put the photograph in the right quarter.
+   Limit the visible area to the photo so the printed copy stays outside. */
+.photo,
+.backdrop,
+.previous,
+.next {
+	position: absolute;
+	background-position: 84.2% 54%;
+	background-size: 390% auto;
+	background-repeat: no-repeat;
+	background-color: #384451;
+}
+
+.previews {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.previous,
+.next {
+	top: 0;
+	bottom: 0;
+	width: 59.4%;
+	filter: grayscale(1);
+}
+
+.previous {
+	right: calc(100% + 1.25rem);
+}
+.next {
+	left: calc(100% + 1.25rem);
+}
+
+.visual {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	padding: 1.25rem var(--gutter) clamp(1.5rem, 2.8vw, 2.5rem);
+}
+
+.photo {
+	z-index: -2;
+	inset: 0;
+}
+
+.visual::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	background:
+		radial-gradient(ellipse 75% 47% at top left, #fffffff2, transparent),
+		linear-gradient(transparent 42%, rgb(0 0 0 / 84%));
+}
+
+.brand {
+	position: relative;
+	width: min(65%, 12rem);
+	height: 3.5rem;
+	font-size: 1.125rem;
+	color: #101010;
+	line-height: 1.2;
+	text-transform: uppercase;
+}
+
+.results h3 {
+	font-size: clamp(1.4rem, 2.4vw, 2.25rem);
+	line-height: 1.1;
+	text-transform: uppercase;
+	text-wrap: balance;
+}
+
+.results ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 0.875rem;
+	margin-top: 0.875rem;
+}
+
+.results li {
+	padding: 0.375rem clamp(0.5rem, 1.25vw, 1.25rem);
+	background: rgb(255 255 255 / 13%);
+	font-size: clamp(0.8rem, 1.1vw, 1rem);
+	line-height: 1.25;
+}
+
+.copy {
+	padding: clamp(1.5rem, 2.35vw, 2.5rem) var(--gutter);
+	font-family: var(--font-nexa), sans-serif;
+	font-size: clamp(0.9375rem, 1.12vw, 1.125rem);
+	line-height: 1.35;
+}
+
+.backdrop {
+	inset: -24px;
+	filter: blur(8px);
+	z-index: -2;
+}
+
+.copy::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: linear-gradient(
+		180deg,
+		rgba(30, 40, 55, 0.45) 0%,
+		rgba(20, 30, 40, 0.55) 50%,
+		rgba(0, 0, 0, 0.9) 100%
+	);
+}
+
+.copy > div:not(.backdrop) {
+	border-left: 1px solid rgb(255 255 255 / 80%);
+	padding-left: var(--gutter);
+}
+
+.copy > div:last-child {
+	margin-top: clamp(1.5rem, 2.7vw, 2.5rem);
+}
+
+.copy h4 {
+	font-size: clamp(1.25rem, 1.68vw, 1.625rem);
+	line-height: 1.15;
+	margin-bottom: 0.5rem;
+}
+
+.copy ul {
+	list-style: disc;
+}
+.copy li + li {
+	margin-top: 0.35rem;
+}
+.copy li::marker {
+	font-size: 0.7em;
+}
+
+.controls {
+	position: absolute;
+	top: 50%;
+	left: var(--gutter);
+	width: calc(59.4% - 2 * var(--gutter));
+	transform: translateY(-50%);
+	justify-content: space-between;
+	pointer-events: none;
+}
+
+.controls button {
+	pointer-events: auto;
+	background-color: rgb(255 255 255 / 70%);
+}
+
+.controls button:hover {
+	background-color: white;
+}
+
+.dots {
+	display: flex;
+	justify-content: center;
+	flex-wrap: wrap;
+	margin: 0.875rem auto 1rem;
+}
+
+.dots button {
+	display: grid;
+	place-items: center;
+	width: 1.5rem;
+	height: 1.75rem;
+	cursor: pointer;
+}
+
+.dots button::before {
+	content: "";
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 1rem;
+	background: #aaa;
+}
+
+.dots button[aria-current]::before {
+	width: 1.375rem;
+	background: #161616;
+}
+
+@media (max-width: 960px) {
+	.track {
+		width: min(100% - 2rem, 44rem);
+	}
+	.card {
+		grid-template-columns: 100%;
+	}
+	.previews {
+		display: none;
+	}
+	.visual {
+		min-height: clamp(20rem, 68vw, 26rem);
+		gap: 4.5rem;
+		padding-top: 1rem;
+	}
+	.controls {
+		width: calc(100% - 2 * var(--gutter));
+		top: 6.125rem;
+		transform: none;
+	}
+	.copy {
+		padding-block: 1.5rem 2rem;
+	}
+	.results ul {
+		gap: 0.375rem;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.dots button::before {
+		transition: width 0.2s ease;
+	}
+}
