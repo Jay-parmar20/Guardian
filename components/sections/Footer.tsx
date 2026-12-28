@@ -177,13 +177,253 @@ function QuickLinkRow({
 	);
 }
 
-export function Footer() {
+function MobileFooter() {
+	const [openLocation, setOpenLocation] = useState<string | null>(null);
+	const [openQuery, setOpenQuery] = useState<string | null>(null);
+
+	const mobileSectionTitleCls =
+		"n-bold text-center text-[16px] leading-[1.4] uppercase tracking-[0.12em] text-white";
+
+	const mobileQuickLinkCls =
+		"inline-flex items-center n-book text-[12px] leading-[1.6] text-white transition-colors hover:text-white/80";
+
+	const mobileSocialLinkCls =
+		"inline-flex items-center gap-2.5 n-book text-[13px] leading-[1.4] text-white transition-colors hover:text-white/80";
+
+	const mobileSocials = [
+		socialLeftCol[0],
+		{
+			label: "Twitter/X",
+			href: "https://x.com/",
+			iconSrc: "/images/twitter.svg",
+		},
+		socialLeftCol[1],
+		socialRightCol[1],
+	];
+
+	const renderDot = () => (
+		<span
+			aria-hidden="true"
+			className="h-[3px] w-[3px] shrink-0 rounded-full bg-white"
+		/>
+	);
+
+	return (
+		<footer className="relative bg-[#8F8183] text-white sm:hidden">
+			<Container className="relative px-6 pb-4 pt-12">
+				{/* Top watermark */}
+				<div
+					aria-hidden="true"
+					className="pointer-events-none absolute inset-x-0 top-0 flex justify-center overflow-hidden"
+				>
+					<Image
+						src="/images/Group%204.svg"
+						alt=""
+						width={344}
+						height={193}
+						className="h-auto w-[200px] -translate-y-[45%] select-none object-contain opacity-40"
+					/>
+				</div>
+
+				<div className="relative z-10 flex w-full min-w-0 flex-col">
+					{/* 01 — Brand */}
+					<div className="flex flex-col items-center text-center">
+						<Image
+							src="/images/Logo1.svg"
+							alt="The Guardians Real Estate Advisory"
+							width={275}
+							height={75}
+							className="h-auto w-[220px] max-w-full object-contain"
+						/>
+
+						<h2 className="mt-7 w-full n-bold text-[clamp(20px,6vw,30px)] leading-[1.12] tracking-[0.01em]">
+							<span className="block">Have a vision for</span>
+
+							<span className="block">your next move?</span>
+
+							<span className="block text-[#BCBDC0]">
+								Let&apos;s build it together.
+							</span>
+						</h2>
+
+						<Link
+							href="/contact"
+							className="group mt-6 inline-flex min-h-[36px] items-center justify-center gap-3 border border-white px-5 py-2 n-bold text-[13px] leading-none text-white transition-colors hover:bg-white hover:text-neutral-900"
+						>
+							Get In Touch
+							<IconArrowUpRight className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+						</Link>
+					</div>
+
+					{/* 02 — Location */}
+					<section className="mt-8 w-full min-w-0">
+						<h3 className={mobileSectionTitleCls}>Location</h3>
+
+						<ul className="mt-2 w-full min-w-0 list-none p-0 n-book text-[13px] leading-[1.4]">
+							{locations.map((city) => (
+								<FooterAccordionItem
+									key={city.label}
+									label={city.label}
+									isOpen={openLocation === city.label}
+									onToggle={() =>
+										setOpenLocation((prev) =>
+											prev === city.label ? null : city.label,
+										)
+									}
+								>
+									<p className="py-3 text-left n-book text-[12px] leading-[1.6] text-white">
+										{city.address}
+									</p>
+								</FooterAccordionItem>
+							))}
+						</ul>
+					</section>
+
+					{/* 03 — Quick Links */}
+					<section className="mt-8 w-full min-w-0">
+						<h3 className={mobileSectionTitleCls}>Quick Links</h3>
+
+						<div className="mt-3 flex flex-col items-center gap-1.5">
+							{/* First row */}
+							<div className="flex w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5">
+								<Link href="/about" className={mobileQuickLinkCls}>
+									About
+								</Link>
+
+								{renderDot()}
+
+								<Link href="/our-brand" className={mobileQuickLinkCls}>
+									Brands
+								</Link>
+
+								{renderDot()}
+
+								<Link href="/services" className={mobileQuickLinkCls}>
+									Services
+								</Link>
+
+								{renderDot()}
+
+								<Link href="/projects" className={mobileQuickLinkCls}>
+									Projects
+								</Link>
+							</div>
+
+							{/* Second row */}
+							<div className="flex w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5">
+								<Link href="/partners" className={mobileQuickLinkCls}>
+									Partners &amp; Clients
+								</Link>
+
+								{renderDot()}
+
+								<Link href="/career" className={mobileQuickLinkCls}>
+									Career
+								</Link>
+
+								{renderDot()}
+
+								<FooterPopoverDropdown label="Media" items={footerMediaItems} />
+							</div>
+						</div>
+					</section>
+
+					{/* 04 — Have Queries */}
+					<section className="mt-8 w-full min-w-0">
+						<h3 className={mobileSectionTitleCls}>Have Queries?</h3>
+
+						<ul className="mt-2 w-full min-w-0 list-none p-0 n-book text-[13px] leading-[1.4]">
+							{CONTACT_ENQUIRIES.map((query) => (
+								<FooterAccordionItem
+									key={query.label}
+									label={query.label}
+									isOpen={openQuery === query.label}
+									panelClassName="max-h-64 opacity-100"
+									onToggle={() =>
+										setOpenQuery((prev) =>
+											prev === query.label ? null : query.label,
+										)
+									}
+								>
+									<div className="flex min-w-0 flex-col gap-2 py-3 text-left">
+										{query.email && (
+											<a
+												href={`mailto:${query.email}`}
+												className={cn(
+													footerEnquiryLinkCls,
+													"min-w-0 break-all",
+												)}
+											>
+												<ContactEnquiryEmailIcon />
+
+												<span>{query.email}</span>
+											</a>
+										)}
+
+										{query.phones.map((phone, phoneIdx) => (
+											<a
+												key={`${phone.telHref}-${phoneIdx}`}
+												href={phone.telHref}
+												className={footerEnquiryLinkCls}
+											>
+												<ContactEnquiryPhoneIcon />
+
+												{phone.display}
+											</a>
+										))}
+									</div>
+								</FooterAccordionItem>
+							))}
+						</ul>
+					</section>
+
+					{/* 05 — Social */}
+					<section className="mt-8 w-full min-w-0">
+						<h3 className={mobileSectionTitleCls}>Social</h3>
+
+						<ul className="mx-auto mt-4 grid w-fit max-w-full grid-cols-2 gap-x-8 gap-y-3">
+							{mobileSocials.map(({ label, href, iconSrc }) => (
+								<li key={label}>
+									<Link
+										href={href}
+										target="_blank"
+										rel="noopener noreferrer"
+										className={mobileSocialLinkCls}
+									>
+										<Image
+											src={iconSrc}
+											alt=""
+											width={24}
+											height={24}
+											className="h-6 w-6 shrink-0 object-contain"
+										/>
+
+										<span>{label}</span>
+									</Link>
+								</li>
+							))}
+						</ul>
+					</section>
+
+					{/* 06 — Copyright */}
+					<div className="mt-8 border-t border-white/50 pt-3">
+						<p className="text-center n-reg text-[11px] leading-[1.5] text-white">
+							© 2027 The Guardians. All rights reserved.
+						</p>
+					</div>
+				</div>
+			</Container>
+		</footer>
+	);
+}
+
+function DesktopFooter() {
 	const [openLocation, setOpenLocation] = useState<string | null>(null);
 	const [openQuery, setOpenQuery] = useState<string | null>(null);
 	return (
-		<footer className="relative bg-[#8F8183] text-white">
+		<footer className="relative hidden bg-[#8F8183] text-white sm:block">
 			{/* Horizontal inset + max width: shared <Container>. Vertical rhythm: outer py + grid py-4. */}
-			<Container className="relative py-8 sm:py-10 lg:py-3">
+			<Container className="relative !px-8 pb-4 pt-12">
 				{/* Watermark — Guardian logo mark, bottom-left of the brand column area */}
 				<div
 					className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
@@ -522,5 +762,14 @@ export function Footer() {
 				</div>
 			</Container>
 		</footer>
+	);
+}
+
+export function Footer() {
+	return (
+		<>
+			<MobileFooter />
+			<DesktopFooter />
+		</>
 	);
 }

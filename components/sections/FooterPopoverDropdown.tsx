@@ -42,11 +42,19 @@ export function FooterPopoverDropdown({
 	};
 
 	const handleMouseEnter = () => {
+		if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+			return;
+		}
+
 		clearCloseTimer();
 		setOpen(true);
 	};
 
 	const handleMouseLeave = () => {
+		if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+			return;
+		}
+
 		clearCloseTimer();
 
 		closeTimerRef.current = setTimeout(() => {
@@ -154,9 +162,16 @@ export function FooterPopoverDropdown({
 				id={menuId}
 				className={cn(
 					"list-none p-0",
-					"absolute bottom-full left-1/2 z-20 mb-2 w-[max(12.5rem,100%)] min-w-[12.5rem] max-w-[min(16rem,calc(100vw-1.5rem))] -translate-x-1/2",
+					"absolute bottom-full right-0 z-50 mb-2",
+					"w-[200px] max-w-[calc(100vw-48px)]",
 					"rounded border border-black/[0.06] bg-[#FAFAFA] py-2 text-[#202225] shadow-md",
-					"sm:left-0 sm:translate-x-0",
+
+					// Preserve original desktop positioning
+					"sm:right-auto sm:left-0 sm:z-20",
+					"sm:w-[max(12.5rem,100%)]",
+					"sm:min-w-[12.5rem]",
+					"sm:max-w-[min(16rem,calc(100vw-1.5rem))]",
+
 					!open && "hidden",
 				)}
 				role="menu"
