@@ -1,24 +1,29 @@
 "use client";
 
 import { Container } from "@/components/common/Container";
-import { IconSearch } from "@/components/common/icons";
+import { IconSearch, IconChevronDown } from "@/components/common/icons";
 import { cn } from "@/utils/cn";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+
+const navAboutItems = [
+	{ label: "Overview", href: "/about" },
+	{ label: "Our Brands", href: "/our-brand" },
+];
 
 const navLeft = [
 	{ label: "About", href: "/about" },
 	{ label: "Services", href: "/services" },
-	{ label: "Global Networks", href: "/global-network" },
+	{ label: "Partners & Clients", href: "/partners" },
 ];
 
 const navRight = [
-	{ label: "Partners & Clients", href: "/partners" },
-	{ label: "Our Brands", href: "/our-brand" },
+	{ label: "Global Network", href: "/global-network" },
+	{ label: "Landmark Projects", href: "/projects" },
 	{ label: "Career", href: "/career" },
 ];
 
@@ -43,6 +48,115 @@ const searchLabelClass =
 function isActivePath(pathname: string, href: string) {
 	if (href === "/") return pathname === "/";
 	return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function NavbarAboutDropdown({ pathname }: { pathname: string }) {
+	const [open, setOpen] = useState(false);
+	const rootRef = useRef<HTMLDivElement>(null);
+	const menuId = useId();
+
+	const isActive = navAboutItems.some((item) =>
+		isActivePath(pathname, item.href),
+	);
+
+	useEffect(() => {
+		if (!open) return;
+
+		const handleOutsideClick = (event: PointerEvent) => {
+			if (
+				event.target instanceof Node &&
+				!rootRef.current?.contains(event.target)
+			) {
+				setOpen(false);
+			}
+		};
+
+		const handleKeyDown = (event: KeyboardEvent) => {
+			if (event.key === "Escape") {
+				setOpen(false);
+			}
+		};
+
+		document.addEventListener("pointerdown", handleOutsideClick);
+		document.addEventListener("keydown", handleKeyDown);
+
+		return () => {
+			document.removeEventListener("pointerdown", handleOutsideClick);
+			document.removeEventListener("keydown", handleKeyDown);
+		};
+	}, [open]);
+
+	return (
+		<div
+			ref={rootRef}
+			className="relative flex shrink-0 items-center"
+			onMouseEnter={() => {
+				if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+					setOpen(true);
+				}
+			}}
+			onMouseLeave={() => {
+				if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+					setOpen(false);
+				}
+			}}
+			onBlur={(event) => {
+				if (!event.currentTarget.contains(event.relatedTarget)) {
+					setOpen(false);
+				}
+			}}
+		>
+			<button
+				type="button"
+				aria-expanded={open}
+				aria-controls={menuId}
+				onClick={() => setOpen((prev) => !prev)}
+				className={cn(
+					navLinkClass,
+					navStateClass(isActive),
+					"inline-flex items-center gap-1 whitespace-nowrap",
+				)}
+			>
+				About
+				<IconChevronDown
+					className={cn(
+						"h-3 w-3 shrink-0 transition-transform duration-300",
+						open && "rotate-180",
+					)}
+				/>
+			</button>
+
+			<div
+				id={menuId}
+				className={cn(
+					"absolute left-0 top-full z-[100] w-[200px] pt-3",
+					!open && "hidden",
+				)}
+			>
+				<ul className="rounded border border-black/[0.06] bg-[#FAFAFA] py-2 shadow-md">
+					{navAboutItems.map((item) => (
+						<li key={item.href}>
+							<Link
+								href={item.href}
+								aria-current={
+									isActivePath(pathname, item.href) ? "page" : undefined
+								}
+								onClick={() => setOpen(false)}
+								className={cn(
+									"block w-full px-4 py-2.5 n-reg fs-15 lh-100",
+									"text-[#202225] transition-colors",
+									"hover:bg-black/[0.04] hover:text-[#8F8183]",
+									isActivePath(pathname, item.href) && "n-bold",
+								)}
+							>
+								{item.label}
+							</Link>
+						</li>
+					))}
+				</ul>
+			</div>
+		</div>
+	);
 }
 
 function isActiveHref(
@@ -92,6 +206,8 @@ export function Navbar() {
 	const [searchValue, setSearchValue] = useState("");
 	const [searchActive, setSearchActive] = useState(false);
 	const searchInputRef = useRef<HTMLInputElement | null>(null);
+	const [mobileAboutOpen, setMobileAboutOpen] = useState(false);
+	const mobileAboutMenuId = useId();
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
 	const queryKey = searchParams.toString();
@@ -103,6 +219,12 @@ export function Navbar() {
 		// Close only when navigation state changes (path/query), not when `open` toggles.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [pathname, queryKey]);
+
+	useEffect(() => {
+		if (!open) {
+			setMobileAboutOpen(false);
+		}
+	}, [open]);
 
 	return (
 		<>
@@ -237,29 +359,36 @@ export function Navbar() {
 						</div>
 
 						{/* Desktop: left nav | centered logo | right nav */}
-						<div className="hidden h-[89px] items-stretch py-2.5 lg:py-3 xl:flex">
+						{/* Desktop: left nav | centered logo | right nav */}
+						<div className="hidden h-[89px] items-center justify-center xl:flex">
+							{/* Left navigation */}
 							<nav
-								className="flex min-w-0 flex-1 items-center justify-end gap-4 pr-5 lg:gap-8 lg:pr-7"
+								className="flex min-w-0 flex-1 items-center justify-end gap-6 pr-8 2xl:gap-10 2xl:pr-10"
 								aria-label="Primary left"
 							>
-								{navLeft.map((item) => (
-									<Link
-										key={item.label}
-										href={item.href}
-										className={cn(
-											navLinkClass,
-											navStateClass(isActivePath(pathname, item.href)),
-											"shrink-0",
-										)}
-									>
-										{item.label}
-									</Link>
-								))}
+								{navLeft.map((item) =>
+									item.label === "About" ? (
+										<NavbarAboutDropdown key={item.label} pathname={pathname} />
+									) : (
+										<Link
+											key={item.label}
+											href={item.href}
+											className={cn(
+												navLinkClass,
+												navStateClass(isActivePath(pathname, item.href)),
+												"shrink-0 whitespace-nowrap",
+											)}
+										>
+											{item.label}
+										</Link>
+									),
+								)}
 							</nav>
 
+							{/* Center logo */}
 							<Link
 								href="/"
-								className="flex shrink-0 items-center justify-center self-center px-2 lg:px-5"
+								className="flex shrink-0 items-center justify-center"
 								aria-label="The Guardians home"
 							>
 								<Image
@@ -267,13 +396,14 @@ export function Navbar() {
 									alt="The Guardians Real Estate Advisory"
 									width={252}
 									height={58}
-									className="h-10 w-auto object-cover lg:h-14"
-									sizes="(min-width: 1280px) 252px, 0px"
+									className="h-auto w-[225px] object-contain"
+									sizes="225px"
 								/>
 							</Link>
 
+							{/* Right navigation */}
 							<nav
-								className="flex min-w-0 flex-1 items-center justify-start gap-4 pl-5 lg:gap-8 lg:pl-7"
+								className="flex min-w-0 flex-1 items-center justify-start gap-6 pl-8 2xl:gap-10 2xl:pl-10"
 								aria-label="Primary right"
 							>
 								{navRight.map((item) => (
@@ -283,8 +413,7 @@ export function Navbar() {
 										className={cn(
 											navLinkClass,
 											navStateClass(isActivePath(pathname, item.href)),
-											"shrink-0",
-											item.label === "TGREA" && "uppercase",
+											"shrink-0 whitespace-nowrap",
 										)}
 									>
 										{item.label}
@@ -350,19 +479,91 @@ export function Navbar() {
 															}
 												}
 											>
-												<Link
-													href={item.href}
-													className={cn(
-														navLinkClassMobile,
-														navStateClass(
-															isActiveHref(pathname, searchParams, item.href),
-														),
-														"inline-flex min-h-[40px] items-center gap-1.5 py-0.5 sm:min-h-[44px] sm:py-1",
-													)}
-													onClick={() => setOpen(false)}
-												>
-													{item.label}
-												</Link>
+												{item.label === "About" ? (
+													<>
+														<button
+															type="button"
+															aria-expanded={mobileAboutOpen}
+															aria-controls={mobileAboutMenuId}
+															onClick={() =>
+																setMobileAboutOpen((prev) => !prev)
+															}
+															className={cn(
+																navLinkClassMobile,
+																navStateClass(
+																	navAboutItems.some((subItem) =>
+																		isActivePath(pathname, subItem.href),
+																	),
+																),
+																"flex min-h-[40px] w-full items-center justify-between py-0.5 text-left sm:min-h-[44px]",
+															)}
+														>
+															About
+															<IconChevronDown
+																className={cn(
+																	"h-4 w-4 shrink-0 transition-transform duration-300",
+																	mobileAboutOpen && "rotate-180",
+																)}
+															/>
+														</button>
+
+														<AnimatePresence initial={false}>
+															{mobileAboutOpen && (
+																<motion.div
+																	id={mobileAboutMenuId}
+																	initial={
+																		shouldReduceMotion
+																			? false
+																			: { height: 0, opacity: 0 }
+																	}
+																	animate={{ height: "auto", opacity: 1 }}
+																	exit={{ height: 0, opacity: 0 }}
+																	transition={{
+																		duration: shouldReduceMotion ? 0 : 0.25,
+																	}}
+																	className="overflow-hidden"
+																>
+																	<div className="ml-1 flex flex-col gap-1 border-l border-[#8F8183]/40 py-2 pl-4">
+																		{navAboutItems.map((subItem) => (
+																			<Link
+																				key={subItem.href}
+																				href={subItem.href}
+																				className={cn(
+																					"flex min-h-[36px] items-center n-book text-[15px] text-[#202225]",
+																					"transition-colors hover:text-[#8F8183]",
+																					isActivePath(
+																						pathname,
+																						subItem.href,
+																					) && "n-bold",
+																				)}
+																				onClick={() => {
+																					setMobileAboutOpen(false);
+																					setOpen(false);
+																				}}
+																			>
+																				{subItem.label}
+																			</Link>
+																		))}
+																	</div>
+																</motion.div>
+															)}
+														</AnimatePresence>
+													</>
+												) : (
+													<Link
+														href={item.href}
+														className={cn(
+															navLinkClassMobile,
+															navStateClass(
+																isActiveHref(pathname, searchParams, item.href),
+															),
+															"inline-flex min-h-[40px] items-center gap-1.5 py-0.5 sm:min-h-[44px] sm:py-1",
+														)}
+														onClick={() => setOpen(false)}
+													>
+														{item.label}
+													</Link>
+												)}
 											</motion.div>
 										))}
 									</motion.div>

@@ -191,7 +191,7 @@ export const HOME_MARKETING_PAGE = {
 			{
 				id: "capital-markets",
 				title: "CAPITAL MARKETS",
-				src: "/images/OurServices/Land-Services.png",
+				src: "/images/OurServices/capital-market.png",
 				description:
 					"Whether you are acquiring a site, planning a development or navigating approvals, our land advisory team brings the expertise to move your project forward.",
 			},

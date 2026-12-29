@@ -78,7 +78,7 @@ export function HomeCaseStudies({ content }: { content: CaseStudiesContent }) {
 		>
 			<ScrollReveal direction="up" distance={32} className="w-full">
 				<h2
-					id="partners-heading"
+					id="case-studies-heading"
 					className="mb-8 mt-14 md:mt-0 mx-auto text-center uppercase text-brand-text-primary qs-reg font-normal text-[32px] sm:text-[40px] md:text-[50px]  leading-[1.1] tracking-[0.05em]"
 				>
 					{sectionTitle}
@@ -89,7 +89,7 @@ export function HomeCaseStudies({ content }: { content: CaseStudiesContent }) {
 				{count > 1 && (
 					<AnimatePresence initial={false}>
 						<motion.div
-							key={current.image}
+							key={`preview-${index}`}
 							className={styles.previews}
 							aria-hidden="true"
 							initial={{ opacity: 0 }}
@@ -116,7 +116,7 @@ export function HomeCaseStudies({ content }: { content: CaseStudiesContent }) {
 						onExitComplete={finishSlide}
 					>
 						<motion.article
-							key={current.image}
+							key={`slide-${index}`}
 							className={styles.card}
 							custom={direction}
 							variants={slideVariants}
@@ -125,8 +125,18 @@ export function HomeCaseStudies({ content }: { content: CaseStudiesContent }) {
 							exit={reduceMotion ? undefined : "exit"}
 							transition={slideTransition}
 						>
+							{/* Single full-width background image */}
+							<div
+								className={styles.photo}
+								style={photo(current.image)}
+								aria-hidden="true"
+							/>
+
+							{/* Full-width gradient overlay */}
+							<div className={styles.gradient} aria-hidden="true" />
+
+							{/* Left section */}
 							<div className={styles.visual}>
-								<div className={styles.photo} style={photo(current.image)} />
 								<div className={styles.brand}>
 									{current.logo ? (
 										<Image
@@ -143,6 +153,7 @@ export function HomeCaseStudies({ content }: { content: CaseStudiesContent }) {
 
 								<div className={styles.results}>
 									<h3 className="n-bold">{current.name}</h3>
+
 									<ul className="n-bold">
 										{current.results.map((result) => (
 											<li key={result}>{result}</li>
@@ -151,16 +162,13 @@ export function HomeCaseStudies({ content }: { content: CaseStudiesContent }) {
 								</div>
 							</div>
 
+							{/* Right section with blurred background */}
 							<div className={styles.copy}>
-								<div
-									className={styles.backdrop}
-									aria-hidden="true"
-									style={photo(current.image)}
-								/>
 								<div>
 									<h4 className="n-bold">Objective</h4>
 									<p>{current.objective}</p>
 								</div>
+
 								<div>
 									<h4 className="n-bold">Solution</h4>
 									<ul>
@@ -197,7 +205,7 @@ export function HomeCaseStudies({ content }: { content: CaseStudiesContent }) {
 					{slides.map((slide, i) => (
 						<button
 							type="button"
-							key={slide.image}
+							key={`dot-${i}`}
 							aria-label={`Show ${slide.name}`}
 							aria-current={index === i ? "true" : undefined}
 							onClick={() => selectSlide(i)}

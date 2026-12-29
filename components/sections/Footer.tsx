@@ -84,7 +84,10 @@ const footerMediaItems: FooterPopoverItem[] = [
 	{ label: "Blog", href: "/blog" },
 	{ label: "Magazine", href: "/magazine" },
 ];
-
+const footerAboutItems: FooterPopoverItem[] = [
+	{ label: "Overview", href: "/about" },
+	{ label: "Our Brands", href: "/our-brand" },
+];
 /**
  * Figma section labels — small ALL-CAPS Nexa, tracked, white.
  * Not bold: these are UI labels, not headings.
@@ -150,33 +153,6 @@ function FooterAccordionItem({
 	);
 }
 
-function QuickLinkRow({
-	items,
-}: {
-	items: { label: string; href: string; showDot?: boolean }[];
-}) {
-	return (
-		<ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-			{items.map((item) => (
-				<li key={item.href}>
-					<Link
-						href={item.href}
-						className="inline-flex items-center gap-x-1.5 n-book text-[13px] leading-[1.7] text-white transition-colors hover:text-white/80"
-					>
-						{item.showDot !== false && (
-							<span
-								className="inline-block shrink-0 w-[3px] h-[3px] rounded-full bg-white"
-								aria-hidden
-							/>
-						)}
-						{item.label}
-					</Link>
-				</li>
-			))}
-		</ul>
-	);
-}
-
 function MobileFooter() {
 	const [openLocation, setOpenLocation] = useState<string | null>(null);
 	const [openQuery, setOpenQuery] = useState<string | null>(null);
@@ -210,18 +186,18 @@ function MobileFooter() {
 
 	return (
 		<footer className="relative bg-[#8F8183] text-white sm:hidden">
-			<Container className="relative px-6 pb-4 pt-12">
+			<Container className="relative px-6 pb-4 pt-20">
 				{/* Top watermark */}
 				<div
 					aria-hidden="true"
 					className="pointer-events-none absolute inset-x-0 top-0 flex justify-center overflow-hidden"
 				>
 					<Image
-						src="/images/Group%204.svg"
+						src="/images/Group%204.png"
 						alt=""
 						width={344}
 						height={193}
-						className="h-auto w-[200px] -translate-y-[45%] select-none object-contain opacity-40"
+						className="h-auto w-[200px] -translate-y-[15%]  select-none object-contain"
 					/>
 				</div>
 
@@ -280,21 +256,18 @@ function MobileFooter() {
 					</section>
 
 					{/* 03 — Quick Links */}
+					{/* 03 — Quick Links */}
 					<section className="mt-8 w-full min-w-0">
 						<h3 className={mobileSectionTitleCls}>Quick Links</h3>
 
 						<div className="mt-3 flex flex-col items-center gap-1.5">
 							{/* First row */}
 							<div className="flex w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5">
-								<Link href="/about" className={mobileQuickLinkCls}>
-									About
-								</Link>
-
-								{renderDot()}
-
-								<Link href="/our-brand" className={mobileQuickLinkCls}>
-									Brands
-								</Link>
+								<FooterPopoverDropdown
+									label="About"
+									items={footerAboutItems}
+									mobileAlign="left"
+								/>
 
 								{renderDot()}
 
@@ -306,6 +279,12 @@ function MobileFooter() {
 
 								<Link href="/projects" className={mobileQuickLinkCls}>
 									Projects
+								</Link>
+
+								{renderDot()}
+
+								<Link href="/global-network" className={mobileQuickLinkCls}>
+									Global Network
 								</Link>
 							</div>
 
@@ -323,7 +302,11 @@ function MobileFooter() {
 
 								{renderDot()}
 
-								<FooterPopoverDropdown label="Media" items={footerMediaItems} />
+								<FooterPopoverDropdown
+									label="Media"
+									items={footerMediaItems}
+									mobileAlign="right"
+								/>
 							</div>
 						</div>
 					</section>
@@ -448,7 +431,7 @@ function DesktopFooter() {
 						className={cn(
 							"grid grid-cols-2 items-stretch gap-x-6 gap-y-8 sm:gap-8",
 							"lg:grid-cols-12 lg:items-start lg:gap-x-8 lg:gap-y-0 lg:pt-4",
-							"xl:gap-x-14 mt-2 md:mt-3",
+							"xl:gap-x-10 mt-2 md:mt-3",
 						)}
 					>
 						{/* ── Column 1: brand ────────────────────────────────────────── */}
@@ -456,7 +439,7 @@ function DesktopFooter() {
 							className={cn(
 								"flex min-w-0 flex-col items-center gap-4 text-center",
 								"sm:items-start sm:gap-5 sm:text-left",
-								"col-span-2 lg:col-span-6",
+								"col-span-2 lg:col-span-5",
 							)}
 						>
 							{/* Logo — Figma natural SVG 223×60, displayed at 178×48 (80 %) */}
@@ -514,7 +497,7 @@ function DesktopFooter() {
 							className={cn(
 								"flex min-h-full min-w-0 flex-col items-center gap-6 text-center",
 								"sm:items-stretch sm:text-left",
-								"col-span-1 lg:col-span-3 lg:pt-2 lg:mr-8",
+								"col-span-1 lg:col-span-3 lg:pt-2",
 							)}
 						>
 							{/* Location */}
@@ -540,67 +523,52 @@ function DesktopFooter() {
 								</ul>
 							</div>
 
-							{/* Social — two sub-columns: left (Facebook, Instagram) | right (Twitter/X, LinkedIn) */}
+							{/* Social */}
 							<div className={footerBottomSectionCls}>
 								<h3 className={sectionTitleCls}>Social</h3>
+
 								<div className="mx-auto mt-3 flex w-fit max-w-full items-start justify-center gap-8 sm:mx-0 sm:justify-start">
-									<ul className="flex flex-col items-start gap-2">
-										{socialLeftCol.map(({ label, href, iconSrc }) => (
-											<li key={label}>
-												<Link
-													href={href}
-													className="inline-flex items-center gap-2 whitespace-nowrap n-book text-[12px] leading-[1.35] text-white transition-colors hover:text-white/80 sm:fs-14"
-													target="_blank"
-													rel="noopener noreferrer"
-												>
-													<Image
-														src={iconSrc}
-														alt=""
-														width={14}
-														height={14}
-														className="h-3.5 w-3.5 shrink-0"
-													/>
-													{label}
-												</Link>
-											</li>
-										))}
-									</ul>
-									<ul className="flex flex-col items-start gap-2">
-										{socialRightCol.map(({ label, href, iconSrc }) => (
-											<li key={label}>
-												<Link
-													href={href}
-													className="inline-flex items-center gap-2 whitespace-nowrap n-book text-[12px] leading-[1.35] text-white transition-colors hover:text-white/80 sm:fs-14"
-													target="_blank"
-													rel="noopener noreferrer"
-												>
-													<Image
-														src={iconSrc}
-														alt=""
-														width={14}
-														height={14}
-														className="h-3.5 w-3.5 shrink-0"
-													/>
-													{label}
-												</Link>
-											</li>
-										))}
-									</ul>
+									{[socialLeftCol, socialRightCol].map((column, index) => (
+										<ul key={index} className="flex flex-col items-start gap-2">
+											{column.map(({ label, href, iconSrc }) => (
+												<li key={label}>
+													<Link
+														href={href}
+														className="inline-flex items-center gap-2 whitespace-nowrap n-book text-[12px] leading-[1.35] text-white transition-colors hover:text-white/80 sm:fs-14"
+														target="_blank"
+														rel="noopener noreferrer"
+													>
+														<Image
+															src={iconSrc}
+															alt=""
+															width={14}
+															height={14}
+															className="h-3.5 w-3.5 shrink-0"
+														/>
+														{label}
+													</Link>
+												</li>
+											))}
+										</ul>
+									))}
 								</div>
 							</div>
 						</div>
 
 						{/* ── Column 3: Have queries + Quick links ───────────────────── */}
+						{/* Quick Links */}
+						{/* ── Column 3: Have queries + Quick links ───────────────────── */}
 						<div
 							className={cn(
-								"flex min-h-full min-w-0 flex-col items-center gap-6 text-center lg:ml-8",
+								"flex min-h-full min-w-0 flex-col items-center gap-6 text-center",
 								"sm:items-stretch sm:text-left",
-								"col-span-1 lg:col-span-3 lg:pt-2",
+								"col-span-1 lg:col-span-4 lg:pt-2",
 							)}
 						>
-							{/* Have queries */}
+							{/* Have Queries */}
 							<div className="w-full min-w-0">
 								<h3 className={sectionTitleCls}>Have queries?</h3>
+
 								<ul className={dropdownListCls}>
 									{CONTACT_ENQUIRIES.map((query) => (
 										<FooterAccordionItem
@@ -609,21 +577,25 @@ function DesktopFooter() {
 											isOpen={openQuery === query.label}
 											panelClassName={queriesAccordionOpenCls}
 											onToggle={() =>
-												setOpenQuery(
-													openQuery === query.label ? null : query.label,
+												setOpenQuery((prev) =>
+													prev === query.label ? null : query.label,
 												)
 											}
 										>
-											<div className="flex flex-col gap-2 py-3">
-												{query.email ? (
+											<div className="flex min-w-0 flex-col gap-2 py-3">
+												{query.email && (
 													<a
 														href={`mailto:${query.email}`}
-														className={footerEnquiryLinkCls}
+														className={cn(
+															footerEnquiryLinkCls,
+															"min-w-0 break-all",
+														)}
 													>
 														<ContactEnquiryEmailIcon />
-														{query.email}
+														<span>{query.email}</span>
 													</a>
-												) : null}
+												)}
+
 												{query.phones.map((phone, phoneIdx) => (
 													<a
 														key={`${phone.telHref}-${phoneIdx}`}
@@ -640,113 +612,84 @@ function DesktopFooter() {
 								</ul>
 							</div>
 
-							{/* Quick links */}
+							{/* Quick Links */}
 							<div className={footerBottomSectionCls}>
-								<h3 className={sectionTitleCls}>Quick links</h3>
+								<h3 className={sectionTitleCls}>Quick Links</h3>
 
-								{/* Mobile: clean 2-column grid. Desktop/tablet: original row layout. */}
-								<div
-									className="
-	mt-3
-	flex
-	flex-col
-	items-center
-	gap-2.5
-	text-center
-
-	sm:mt-2
-	sm:items-start
-	sm:justify-center
-	sm:gap-1
-"
-								>
-									{/* Mobile links */}
-									<Link
-										href="/about"
-										className="n-book text-[13px] leading-[1.6] text-white transition-colors hover:text-white/80 sm:hidden"
-									>
-										About
-									</Link>
-
-									<Link
-										href="/our-brand"
-										className="n-book text-[13px] leading-[1.6] text-white transition-colors hover:text-white/80 sm:hidden"
-									>
-										Brands
-									</Link>
-
-									<Link
-										href="/services"
-										className="n-book text-[13px] leading-[1.6] text-white transition-colors hover:text-white/80 sm:hidden"
-									>
-										Services
-									</Link>
-
-									<Link
-										href="/global-network"
-										className="n-book text-[13px] leading-[1.6] text-white transition-colors hover:text-white/80 sm:hidden"
-									>
-										Global Networks
-									</Link>
-
-									<div className="sm:hidden">
+								<div className="mt-2 flex w-full min-w-0 flex-col items-start gap-2 text-left">
+									{/* First row */}
+									<div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1.5 n-book text-[13px] leading-[1.7]">
 										<FooterPopoverDropdown
-											label="Media"
-											items={footerMediaItems}
+											label="About"
+											items={footerAboutItems}
+											mobileAlign="left"
 										/>
-									</div>
 
-									<Link
-										href="/career"
-										className="n-book text-[13px] leading-[1.6] text-white transition-colors hover:text-white/80 sm:hidden"
-									>
-										Career
-									</Link>
-
-									<Link
-										href="/partners"
-										className="n-book text-[13px] leading-[1.6] text-white transition-colors hover:text-white/80 sm:hidden"
-									>
-										Partners & Clients
-									</Link>
-
-									{/* Desktop/tablet original layout */}
-									<div className="hidden sm:block">
-										<QuickLinkRow
-											items={[
-												{ label: "About", href: "/about", showDot: false },
-												{ label: "Brands", href: "/our-brand" },
-												{ label: "Services", href: "/services" },
-											]}
-										/>
-									</div>
-
-									<div className="hidden flex-wrap items-center gap-x-4 gap-y-1.5 n-book text-[13px] leading-[1.7] sm:flex">
 										<Link
-											href="/global-network"
-											className="inline-flex items-center text-white transition-colors hover:text-white/80"
+											href="/services"
+											className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-white transition-colors hover:text-white/80"
 										>
-											Projects
+											<span
+												aria-hidden="true"
+												className="h-[3px] w-[3px] shrink-0 rounded-full bg-white"
+											/>
+											Services
 										</Link>
 
-										<span
-											className="inline-block h-[3px] w-[3px] shrink-0 rounded-full bg-white"
-											aria-hidden
-										/>
-
-										<FooterPopoverDropdown
-											label="Media"
-											items={footerMediaItems}
-										/>
+										<Link
+											href="/projects"
+											className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-white transition-colors hover:text-white/80"
+										>
+											<span
+												aria-hidden="true"
+												className="h-[3px] w-[3px] shrink-0 rounded-full bg-white"
+											/>
+											Projects
+										</Link>
 									</div>
 
-									<div className="hidden sm:block">
-										<QuickLinkRow
-											items={[
-												{ label: "Career", href: "/career", showDot: false },
-												{ label: "Partners & Clients", href: "/partners" },
-											]}
-										/>
+									{/* Second row */}
+									<div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1.5 n-book text-[13px] leading-[1.7]">
+										<Link
+											href="/global-network"
+											className="inline-flex shrink-0 items-center whitespace-nowrap text-white transition-colors hover:text-white/80"
+										>
+											Global Network
+										</Link>
+
+										<div className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap">
+											<span
+												aria-hidden="true"
+												className="h-[3px] w-[3px] shrink-0 rounded-full bg-white"
+											/>
+
+											<FooterPopoverDropdown
+												label="Media"
+												items={footerMediaItems}
+												mobileAlign="right"
+											/>
+										</div>
+									</div>
+
+									{/* Third row */}
+									<div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1.5 n-book text-[13px] leading-[1.7]">
+										<Link
+											href="/career"
+											className="inline-flex shrink-0 items-center whitespace-nowrap text-white transition-colors hover:text-white/80"
+										>
+											Career
+										</Link>
+
+										<Link
+											href="/partners"
+											className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-white transition-colors hover:text-white/80"
+										>
+											<span
+												aria-hidden="true"
+												className="h-[3px] w-[3px] shrink-0 rounded-full bg-white"
+											/>
+											Partners &amp; Clients
+										</Link>
 									</div>
 								</div>
 							</div>

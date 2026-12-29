@@ -17,6 +17,7 @@ export type FooterPopoverItem = { label: string; href: string };
 type FooterPopoverDropdownProps = {
 	items: FooterPopoverItem[];
 	label: string;
+	mobileAlign?: "left" | "center" | "right";
 };
 
 /**
@@ -26,6 +27,7 @@ type FooterPopoverDropdownProps = {
 export function FooterPopoverDropdown({
 	items,
 	label,
+	mobileAlign = "right",
 }: FooterPopoverDropdownProps) {
 	const [open, setOpen] = useState(false);
 
@@ -162,12 +164,19 @@ export function FooterPopoverDropdown({
 				id={menuId}
 				className={cn(
 					"list-none p-0",
-					"absolute bottom-full right-0 z-50 mb-2",
+					"absolute bottom-full z-50 mb-2",
 					"w-[200px] max-w-[calc(100vw-48px)]",
+
+					// Mobile dropdown alignment
+					mobileAlign === "left" && "left-0",
+					mobileAlign === "center" && "left-1/2 -translate-x-1/2",
+					mobileAlign === "right" && "right-0",
+
+					// Dropdown styling
 					"rounded border border-black/[0.06] bg-[#FAFAFA] py-2 text-[#202225] shadow-md",
 
 					// Preserve original desktop positioning
-					"sm:right-auto sm:left-0 sm:z-20",
+					"sm:right-auto sm:left-0 sm:translate-x-0 sm:z-20",
 					"sm:w-[max(12.5rem,100%)]",
 					"sm:min-w-[12.5rem]",
 					"sm:max-w-[min(16rem,calc(100vw-1.5rem))]",

@@ -65,6 +65,7 @@ export const LOCAL_IMAGES = {
 	caseVasant: "/images/Developer/case-studies/vasant.png",
 	caseAtlantis: "/images/Developer/case-studies/atlantis.png",
 	caseDostiMumbai: "/images/Developer/case-studies/dosti-1-mumbai.png",
+	casemorathod: "/images/Developer/case-studies/marathon.png",
 } as const;
 
 /** Rotating placeholders for grids, galleries, and lists */

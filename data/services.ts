@@ -100,7 +100,7 @@ export const SERVICE_PANELS: ServicePanel[] = [
 	},
 	{
 		title: "Capital Markets",
-		imageSrc: "/images/OurServices/Land-Services.png",
+		imageSrc: "/images/OurServices/capital-market.png",
 		knowMoreHref: KNOW_MORE,
 		items: [
 			{
