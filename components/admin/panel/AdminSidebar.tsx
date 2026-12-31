@@ -28,10 +28,21 @@ function IconArticle({ className }: IconProps) {
   );
 }
 
-function IconHamburger({ className }: IconProps) {
+function IconCaseStudies({ className }: IconProps) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className={className} aria-hidden>
-      <path strokeLinecap="round" d="M4 7.5h16M4 12h16M4 16.5h16" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={className} aria-hidden>
+      <rect x="3" y="4" width="18" height="13" rx="2" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="m7 13 3-3 3 2 4-5M12 17v4m-4 0h8" />
+    </svg>
+  );
+}
+
+function IconBriefcase({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={className} aria-hidden>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9 6.75V5.25A2.25 2.25 0 0 1 11.25 3h1.5A2.25 2.25 0 0 1 15 5.25v1.5" />
+      <rect x="3.75" y="6.75" width="16.5" height="13.5" rx="2.25" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 11.25h16.5M10.5 13.5h3" />
     </svg>
   );
 }
@@ -63,9 +74,24 @@ const navItems = [
     icon: IconFolderStack,
   },
   {
+    href: "/admin/case-studies",
+    label: "Case Studies",
+    icon: IconCaseStudies,
+  },
+  {
     href: "/admin/book-visits",
     label: "Book Visits",
     icon: IconCalendarDays,
+  },
+  {
+    href: "/admin/career-openings",
+    label: "Job Openings",
+    icon: IconBriefcase,
+  },
+  {
+    href: "/admin/career-applications",
+    label: "Career Applications",
+    icon: IconBriefcase,
   },
   {
     href: "/admin/articles",

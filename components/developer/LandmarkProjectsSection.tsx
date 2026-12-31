@@ -11,10 +11,7 @@ import {
   PROJECTS_ONGOING,
 } from "@/data/audience-marketing-shared";
 import { splitLandmarkProjectsFromApi } from "@/lib/mappers/landmarkProjectApi";
-import {
-  parseProjectListResponse,
-} from "@/lib/mappers/projectListApi";
-import { getAllProjects } from "@/src/api/services/projectService";
+import { listProjects } from "@/src/api/services/projectService";
 import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
 import { cn } from "@/utils/cn";
 import {
@@ -25,7 +22,7 @@ import {
 import { audienceMobileCopyCenter } from "@/styles/audienceMarketingCenter";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { Container } from "../common/Container";
 
 type Tab = "ongoing" | "completed";
@@ -80,33 +77,18 @@ export function LandmarkProjectsSection({
   centerOnMobile?: boolean;
 }) {
   const [tab, setTab] = useState<Tab>("ongoing");
-  /** Circular start index when more than 4 projects — window slides one project per step. */
-  const [listOffset, setListOffset] = useState(0);
-  const [previousActiveIndex, setPreviousActiveIndex] = useState(1);
-  const [activeIndex, setActiveIndex] = useState(1);
-  const [hiddenWrapIndex, setHiddenWrapIndex] = useState<number | null>(null);
   const [apiProjects, setApiProjects] = useState<{
     ongoing: LandmarkProject[];
     completed: LandmarkProject[];
   } | null>(null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
-  const isHovered = useRef(false);
-  const projectCountRef = useRef(0);
-  const totalProjectCountRef = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
 
     (async () => {
       try {
-        const raw = await getAllProjects({
-          per_page: 100,
-          page: 1,
-          with: "files",
-        });
+        const items = await listProjects();
         if (cancelled) return;
-
-        const { items } = parseProjectListResponse(raw);
         setApiProjects(splitLandmarkProjectsFromApi(items, isBuyer));
       } catch {
         if (!cancelled) {
@@ -129,15 +111,41 @@ export function LandmarkProjectsSection({
     return tab === "ongoing" ? content.ongoing : content.completed;
   }, [tab, apiProjects, content]);
 
+  return (
+    <LandmarkCarousel
+      key={tab + (apiProjects ? "-api" : "-local")}
+      content={content}
+      centerOnMobile={centerOnMobile}
+      tab={tab}
+      setTab={setTab}
+      projects={projects}
+      options={options}
+    />
+  );
+}
+
+function LandmarkCarousel({
+  content, centerOnMobile, tab, setTab, projects, options,
+}: {
+  content: LandmarkSectionContent;
+  centerOnMobile: boolean;
+  tab: Tab;
+  setTab: (value: Tab) => void;
+  projects: LandmarkProject[];
+  options: ReturnType<typeof tabOptions>;
+}) {
+  const isHovered = useRef(false);
+  const [listOffset, setListOffset] = useState(0);
+  const initial = initialActiveIndex(projects.length);
+  const [previousActiveIndex, setPreviousActiveIndex] = useState(initial);
+  const [activeIndex, setActiveIndex] = useState(initial);
+  const [hiddenWrapIndex, setHiddenWrapIndex] = useState<number | null>(null);
   const slidesAllProjects = projects.length > LANDMARK_VISIBLE_COUNT;
 
   const visibleProjects = useMemo(
     () => buildVisibleProjects(projects, listOffset),
     [projects, listOffset],
   );
-
-  totalProjectCountRef.current = projects.length;
-  projectCountRef.current = visibleProjects.length;
 
   const focusPanel = (panelIndex: number) => {
     if (slidesAllProjects) {
@@ -155,69 +163,35 @@ export function LandmarkProjectsSection({
     setActiveIndex(panelIndex);
   };
 
-  const advanceCarousel = () => {
-    const total = totalProjectCountRef.current;
-    const count = projectCountRef.current;
+  const advanceCarousel = useEffectEvent(() => {
+    const total = projects.length;
+    const count = visibleProjects.length;
 
     if (count <= 1) {
       return;
     }
 
-    setActiveIndex((prev) => {
-      const next = (prev + 1) % count;
-      setPreviousActiveIndex(prev);
-
-      const wrapCardIndex = (prev - 1 + count) % count;
-      setHiddenWrapIndex(wrapCardIndex);
-      window.setTimeout(() => {
-        setHiddenWrapIndex(null);
-      }, 650);
-
-      if (total > LANDMARK_VISIBLE_COUNT) {
-        setListOffset((offset) => {
-          const currentFeatured = (offset + prev) % total;
-          const newFeatured = (currentFeatured + 1) % total;
-          return (newFeatured - next + total) % total;
-        });
-      }
-
-      return next;
-    });
-  };
+    const next = (activeIndex + 1) % count;
+    setPreviousActiveIndex(activeIndex);
+    setHiddenWrapIndex((activeIndex - 1 + count) % count);
+    if (total > LANDMARK_VISIBLE_COUNT && next === 0) {
+      setListOffset(offset => (offset + count) % total);
+    }
+    setActiveIndex(next);
+  });
 
   useEffect(() => {
-    setListOffset(0);
-    const initial = initialActiveIndex(projects.length);
-    setPreviousActiveIndex(initial);
-    setActiveIndex(initial);
-    setHiddenWrapIndex(null);
-  }, [tab, projects]);
+    if (hiddenWrapIndex === null) return;
+    const timer = window.setTimeout(() => setHiddenWrapIndex(null), 650);
+    return () => window.clearTimeout(timer);
+  }, [hiddenWrapIndex]);
 
-  const stopAutoRotate = () => {
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-  };
-
-  const startAutoRotate = () => {
-    stopAutoRotate();
-
-    intervalRef.current = setInterval(() => {
-      if (!isHovered.current) {
-        advanceCarousel();
-      }
+  useEffect(() => {
+    if (visibleProjects.length <= 1) return;
+    const timer = window.setInterval(() => {
+      if (!isHovered.current) advanceCarousel();
     }, 4000);
-  };
-
-  useEffect(() => {
-    if (visibleProjects.length <= 1) {
-      stopAutoRotate();
-      return;
-    }
-
-    startAutoRotate();
-    return () => stopAutoRotate();
+    return () => window.clearInterval(timer);
   }, [visibleProjects.length, projects.length]);
 
   const ctaHref = tab === "ongoing" ? PROJECTS_ONGOING : PROJECTS_COMPLETED;
@@ -300,8 +274,7 @@ export function LandmarkProjectsSection({
               <ProjectPanelVisual
                 project={project}
                 active
-                panelIndex={0}
-                totalPanels={projects.length}
+
               />
             </Link>
           ))}
@@ -378,8 +351,7 @@ export function LandmarkProjectsSection({
                   <ProjectPanelVisual
                     project={project}
                     active={active}
-                    panelIndex={i}
-                    totalPanels={panelCount}
+
                   />
                 );
 
@@ -459,16 +431,13 @@ export function LandmarkProjectsSection({
 function ProjectPanelVisual({
   project,
   active,
-  panelIndex,
-  totalPanels,
+
 }: {
   project: LandmarkProject;
   active: boolean;
-  panelIndex: number;
-  totalPanels: number;
+
 }) {
   const imageSizes = "(max-width: 768px) 100vw, 896px";
-  const positionLabel = `${String(panelIndex + 1).padStart(2, "0")}/${String(totalPanels).padStart(2, "0")}`;
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-neutral-200">
@@ -509,15 +478,6 @@ function ProjectPanelVisual({
       <div className="absolute inset-0 z-2 bg-linear-to-t from-black/60 via-black/20 to-transparent" />
 
       <div className="absolute left-5 right-8 top-5 z-3 flex flex-row items-center gap-3 fs-18 sm:left-7 sm:right-10 sm:top-7 sm:gap-4">
-        {/* <span
-          aria-hidden
-          className={cn(
-            "n-bold text-white/85 transition-opacity duration-300",
-            active ? "opacity-100" : "opacity-0",
-          )}
-        >
-          {positionLabel}
-        </span> */}
 
         <span
           className={cn(
@@ -543,12 +503,9 @@ function ProjectPanelVisual({
         </p>
         <p className="mx-auto mt-2 flex max-w-2xl flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs n-bold sm:mt-2.5 sm:gap-x-3 sm:fs-16">
           <span className="min-w-0 text-pretty">{project.location.trim()}</span>
-          <span
-            className="shrink-0 px-1 text-[#E2E2E2]/85 sm:px-1.5 sm:fs-16 n-bold"
-            aria-hidden
-          >
-            |
-          </span>
+          {project.location && project.bhkRange && (
+            <span className="shrink-0 px-1 text-[#E2E2E2]/85 sm:px-1.5 sm:fs-16 n-bold" aria-hidden>|</span>
+          )}
           <span className="min-w-0 text-pretty n-bold sm:fs-16">
             {project.bhkRange}
           </span>

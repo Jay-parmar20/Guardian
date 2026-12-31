@@ -2,7 +2,9 @@
 
 import { OutlineArrowButton } from "@/components/common/OutlineArrowButton";
 import { CarouselControls } from "@/components/ui/CarouselControls";
-import type { CaseStudiesContent } from "@/data/home-case-studies";
+import type { CaseStudiesContent, CaseStudy } from "@/data/home-case-studies";
+import { getCaseStudies } from "@/src/api/services/caseStudyService";
+import { isAxiosError } from "axios";
 import {
 	AnimatePresence,
 	motion,
@@ -10,7 +12,7 @@ import {
 	type Transition,
 } from "framer-motion";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./HomeCaseStudies.module.css";
 import { ScrollReveal } from "../animations/ScrollReveal";
 
@@ -33,7 +35,27 @@ function photo(image: string) {
 }
 
 export function HomeCaseStudies({ content }: { content: CaseStudiesContent }) {
-	const { slides, sectionTitle, readMoreHref, readMoreLabel } = content;
+	const { sectionTitle, readMoreHref, readMoreLabel } = content;
+	const [slides, setSlides] = useState<CaseStudy[]>([]);
+	useEffect(() => {
+		const controller = new AbortController();
+		getCaseStudies(false, controller.signal)
+			.then((rows) => {
+				if (!controller.signal.aborted) setSlides(rows);
+			})
+			.catch((error) => {
+				if (controller.signal.aborted) return;
+				// Only use legacy slides while the API route hasn't been deployed.
+				// An intentionally empty list must not bring hidden studies back.
+				if (isAxiosError(error) && error.response?.status === 404) {
+					setSlides(content.slides);
+				} else {
+					console.warn("Unable to load case studies.", error);
+				}
+			});
+		return () => controller.abort();
+	}, [content.slides]);
+
 	const count = slides.length;
 	const [{ index, direction }, setSlide] = useState<SlideTarget>({
 		index: 0,
@@ -141,6 +163,7 @@ export function HomeCaseStudies({ content }: { content: CaseStudiesContent }) {
 									{current.logo ? (
 										<Image
 											src={current.logo}
+											unoptimized
 											alt={current.brand}
 											fill
 											sizes="190px"

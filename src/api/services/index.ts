@@ -6,6 +6,7 @@ export * as authService from "./authService";
 export * as fileService from "./fileService";
 export * as projectService from "./projectService";
 export * as articleService from "./articleService";
+export * as caseStudyService from "./caseStudyService";
 export * as visitService from "./visitService";
 /** @deprecated use `visitService` — same module, older name */
 export * as bookVisitService from "./visitService";

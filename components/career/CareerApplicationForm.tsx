@@ -6,31 +6,24 @@ import {
 	BookVisitSelectField,
 } from "@/components/marketing/visit-lead-modal/BookVisitFormFields";
 import { OutlineArrowButton } from "@/components/common/OutlineArrowButton";
-import { uploadFile } from "@/src/api/services/fileService";
 import {
-	submitBookVisit,
-	type CreateBookVisitPayload,
-} from "@/src/api/services/visitService";
+	submitCareerApplication,
+	type CareerApplicationPayload,
+} from "@/src/api/services/careerApplicationService";
 import { showError, showSuccess } from "@/src/utils/toast";
 import { useId, useState, type ChangeEvent, type FormEvent } from "react";
 
-const APPLYING_FOR_OPTIONS = [
-	"Senior Sales Manager",
-	"Channel Partner Manager",
-	"Real Estate Analyst",
-	"Market Intelligence Specialist",
-	"Marketing Manager",
-	"HR Executive",
-	"Operations Manager",
-	"Advisory Consultant",
-	"Other",
-];
+import { roleLabel, type CareerOpening } from "@/src/api/services/careerOpeningService";
 
 export type CareerApplicationFormProps = {
+	jobs: CareerOpening[];
+	selectedId?: number;
 	onSuccess: () => void;
 };
 
 export function CareerApplicationForm({
+	jobs,
+	selectedId,
 	onSuccess,
 }: CareerApplicationFormProps) {
 	const formId = useId();
@@ -40,7 +33,7 @@ export function CareerApplicationForm({
 		lastName: "",
 		email: "",
 		phone: "",
-		applyingFor: "",
+		applyingFor: jobs.filter(job => job.id === selectedId).map(roleLabel)[0] ?? "",
 		message: "",
 	});
 	const [resumeFile, setResumeFile] = useState<File | null>(null);
@@ -79,35 +72,23 @@ export function CareerApplicationForm({
 			return;
 		}
 
-		let cvFileId: number | null = null;
-
-		if (resumeFile) {
-			try {
-				const formData = new FormData();
-				formData.append("file", resumeFile);
-				formData.append("file_type", "cv");
-				const uploadResult = await uploadFile(formData);
-				cvFileId =
-					(uploadResult as { data?: { id?: number } })?.data?.id ?? null;
-			} catch {
-				showError("Failed to upload resume. Please try again.");
-				return;
-			}
-		}
-
-		const payload: CreateBookVisitPayload = {
+		const opening = jobs.find(job => roleLabel(job) === form.applyingFor);
+		if (!opening) return showError("Please select a role.");
+		if (isSubmitting) return;
+		setIsSubmitting(true);
+		const payload: CareerApplicationPayload = {
 			first_name: form.firstName.trim(),
 			last_name: form.lastName.trim() || null,
 			email: form.email.trim(),
 			phone_no: form.phone.trim(),
-			location: null,
-			upload_cv_file_id: cvFileId,
+			career_opening_id: opening.id,
+			applying_for: form.applyingFor,
+			resume: resumeFile,
 			message: form.message.trim() || null,
 		};
 
 		try {
-			setIsSubmitting(true);
-			await submitBookVisit(payload);
+			await submitCareerApplication(payload);
 			showSuccess("Application submitted successfully.");
 			onSuccess();
 		} catch (error) {
@@ -178,7 +159,7 @@ export function CareerApplicationForm({
 						placeholder="Choose role"
 						value={form.applyingFor}
 						onChange={handleSelectChange}
-						options={APPLYING_FOR_OPTIONS}
+						options={jobs.map(roleLabel)}
 						id={`${formId}-applyingFor`}
 					/>
 					<div className="flex flex-col gap-1 text-left">

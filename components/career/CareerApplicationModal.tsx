@@ -6,6 +6,7 @@ import Image from "next/image";
 
 import { useBodyScrollLock } from "@/components/marketing/visit-lead-modal/useBodyScrollLock";
 import { useFocusTrap } from "@/components/marketing/visit-lead-modal/useFocusTrap";
+import type { CareerOpening } from "@/src/api/services/careerOpeningService";
 import { CareerApplicationForm } from "./CareerApplicationForm";
 
 const EASE_SMOOTH: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -54,6 +55,8 @@ const panelVariants: Variants = {
 };
 
 export type CareerApplicationModalProps = {
+	jobs: CareerOpening[];
+	selectedId?: number;
 	isOpen: boolean;
 	onClose: () => void;
 };
@@ -110,32 +113,14 @@ function MailIcon() {
 	);
 }
 
-function PhoneIcon() {
-	return (
-		<svg
-			width="12"
-			height="12"
-			viewBox="0 0 12 12"
-			fill="none"
-			xmlns="http://www.w3.org/2000/svg"
-			aria-hidden
-		>
-			<path
-				d="M3.51548 4.06246C3.96438 4.99742 4.57632 5.87371 5.3513 6.6487C6.12629 7.42368 7.00258 8.0356 7.93754 8.48456C8.01792 8.52312 8.05816 8.54248 8.10904 8.55728C8.28984 8.61 8.51192 8.57216 8.66504 8.46248C8.70816 8.4316 8.74504 8.39472 8.81872 8.32104C9.04424 8.09552 9.15696 7.98279 9.27032 7.90908C9.69784 7.6311 10.249 7.6311 10.6766 7.90908C10.79 7.98279 10.9027 8.09552 11.1282 8.32104L11.2539 8.44672C11.5966 8.78944 11.768 8.96088 11.8611 9.14488C12.0463 9.51096 12.0463 9.94328 11.8611 10.3094C11.768 10.4934 11.5966 10.6648 11.2539 11.0075L11.1522 11.1092C10.8106 11.4508 10.6398 11.6216 10.4076 11.7521C10.1499 11.8968 9.74976 12.0009 9.45424 12C9.18784 11.9992 9.00584 11.9475 8.64176 11.8442C6.68534 11.2889 4.83919 10.2412 3.29902 8.70096C1.75883 7.16081 0.711094 5.31466 0.155792 3.35821C0.0524627 2.99415 0.000797662 2.81213 5.53294e-06 2.54579C-0.000874016 2.25025 0.1032 1.85005 0.247945 1.59238C0.378389 1.36017 0.549185 1.18938 0.890776 0.847784L0.992448 0.74611C1.33522 0.403345 1.50659 0.231962 1.69066 0.138864C2.05672 -0.046288 2.48902 -0.046288 2.85508 0.138864C3.03914 0.231962 3.21053 0.403345 3.5533 0.74611L3.67898 0.871792C3.90446 1.09728 4.01721 1.21002 4.09092 1.3234C4.3689 1.75094 4.3689 2.30212 4.09092 2.72967C4.01721 2.84304 3.90446 2.95578 3.67898 3.18127C3.60525 3.255 3.56838 3.29186 3.53753 3.33495C3.42788 3.48809 3.39002 3.71013 3.44273 3.89094C3.45756 3.94183 3.47686 3.98204 3.51548 4.06246Z"
-				stroke="#161616"
-				strokeWidth="0.8"
-				strokeLinecap="round"
-				strokeLinejoin="round"
-			/>
-		</svg>
-	);
-}
 
 /* -------------------------------------------------------------------------- */
 /*                           Career Application Modal                         */
 /* -------------------------------------------------------------------------- */
 
 export function CareerApplicationModal({
+	jobs,
+	selectedId,
 	isOpen,
 	onClose,
 }: CareerApplicationModalProps) {
@@ -340,7 +325,7 @@ export function CareerApplicationModal({
 				md:pt-11
 			"
 								>
-									<CareerApplicationForm onSuccess={handleSuccess} />
+									<CareerApplicationForm jobs={jobs} selectedId={selectedId} onSuccess={handleSuccess} />
 
 									{/* HR enquiries */}
 									<div className="mt-5 text-center">

@@ -1,7 +1,6 @@
 import { CareerHero } from "@/components/career/CareerHero";
 import { LifeAtGuardians } from "@/components/career/LifeAtGuardians";
 import { ReasonsToJoin } from "@/components/career/ReasonsToJoin";
-import { CurrentOpportunity } from "@/components/sections/career/CurrentOpportunity";
 import { AutoCareerApplicationModal } from "@/components/career/AutoCareerApplicationModal";
 import type { Metadata } from "next";
 
@@ -17,7 +16,6 @@ export default function CareerPage() {
       <CareerHero />
       <LifeAtGuardians />
       <ReasonsToJoin />
-      <CurrentOpportunity />
       <AutoCareerApplicationModal />
     </>
   );

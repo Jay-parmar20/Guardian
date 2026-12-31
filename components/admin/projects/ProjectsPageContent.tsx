@@ -7,65 +7,10 @@ import { IconFolderStack } from "@/components/admin/panel/AdminIcons";
 import { deleteProject, listProjects } from "@/src/api/services/projectService";
 import { normalizeApiError } from "@/src/utils/apiErrorHandler";
 
-type ProjectItem = {
-  id: number;
-  name: string;
-  type: string | null;
-  rera_number: string | null;
-  area: string | null;
-  isCompleted?: boolean;
-  completion_date?: string | null;
-};
-
-function toInputMonthValue(raw: string | null | undefined): string {
-  if (raw == null || raw === "") return "";
-  const s = String(raw).trim();
-  if (/^\d{4}-\d{2}/.test(s)) {
-    return s.slice(0, 7);
-  }
-  const d = new Date(s);
-  if (Number.isNaN(d.getTime())) {
-    return "";
-  }
-  const year = d.getUTCFullYear();
-  const month = String(d.getUTCMonth() + 1).padStart(2, "0");
-  return `${year}-${month}`;
-}
-
-function isProjectCompleted(project: ProjectItem): boolean {
-  if (typeof project.isCompleted === "boolean") {
-    return project.isCompleted;
-  }
-
-  const monthValue = toInputMonthValue(project.completion_date);
-  const match = /^(\d{4})-(\d{2})$/.exec(monthValue);
-  if (!match) return false;
-
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  if (!Number.isFinite(year) || !Number.isFinite(month) || month < 1 || month > 12) {
-    return false;
-  }
-
-  const now = new Date();
-  const projectIndex = year * 12 + (month - 1);
-  const nowIndex = now.getFullYear() * 12 + now.getMonth();
-  return projectIndex < nowIndex;
-}
-
-type ProjectsListResponse = {
-  success: boolean;
-  data: {
-    data: ProjectItem[];
-    current_page: number;
-    last_page: number;
-    per_page: number;
-    total: number;
-  };
-};
+import { projectFacts, type Project } from "@/lib/mappers/projectListApi";
 
 export function ProjectsPageContent() {
-  const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [actionError, setActionError] = useState("");
@@ -89,23 +34,16 @@ export function ProjectsPageContent() {
     const loadToken = ++listLoadTokenRef.current;
 
     try {
-      setIsLoading(true);
-      setErrorMessage("");
-
-      const result = (await listProjects()) as ProjectsListResponse;
+      const rows = await listProjects();
 
       if (loadToken !== listLoadTokenRef.current) {
         return;
       }
 
-      if (!result.success) {
-        throw new Error("Failed to load projects");
-      }
-
-      setProjects(result.data.data ?? []);
+      setProjects(rows);
       setSelectedProjectIds((current) =>
         current.filter((id) =>
-          (result.data.data ?? []).some((project) => project.id === id),
+          rows.some((project) => project.id === id),
         ),
       );
     } catch (error) {
@@ -157,7 +95,7 @@ export function ProjectsPageContent() {
     setSelectedProjectIds([]);
   }
 
-  async function handleDeleteProject(project: ProjectItem) {
+  async function handleDeleteProject(project: Project) {
     const confirmed = window.confirm(
       `Delete "${project.name}"? This cannot be undone.`,
     );
@@ -291,7 +229,7 @@ export function ProjectsPageContent() {
             ) : projects.length === 0 ? (
               <div className="flex min-h-[260px] flex-col items-center justify-center gap-4 rounded-[24px] bg-[#fffdfa] px-6 text-center">
                 <p className="max-w-[780px] text-[1.28rem] leading-relaxed text-[#5d6678]">
-                  Your projects will appear here. Click "Add Project" to create
+                  Your projects will appear here. Click &quot;Add Project&quot; to create
                   your first listing.
                 </p>
               </div>
@@ -344,21 +282,11 @@ export function ProjectsPageContent() {
                           aria-label="Select all projects"
                         />
                       </th>
-                      <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
-                        ID
-                      </th>
-                      <th className="min-w-[140px] whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
-                        Name
-                      </th>
-                      <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
-                        Type
-                      </th>
-                      <th className="min-w-[100px] whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
-                        RERA
-                      </th>
-                      <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
-                        Area
-                      </th>
+                      {["Project Name", "Builder Name", "Area", "Configuration", "Starting Price"].map(label => (
+                        <th key={label} className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide">
+                          {label}
+                        </th>
+                      ))}
                       <th className="whitespace-nowrap px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide">
                         Status
                       </th>
@@ -369,7 +297,7 @@ export function ProjectsPageContent() {
                   </thead>
                   <tbody className="text-[#5d6678]">
                     {projects.map((project) => {
-                      const completed = isProjectCompleted(project);
+                      const completed = project.isCompleted;
                       const isDeleting = deletingProjectId === project.id;
                       const isSelected = selectedProjectIds.includes(project.id);
 
@@ -393,23 +321,13 @@ export function ProjectsPageContent() {
                             aria-label={`Select ${project.name}`}
                           />
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 font-mono text-[0.8125rem] font-semibold tabular-nums text-[#0d1e46]">
-                          {project.id}
+                        <td className="min-w-[160px] max-w-[250px] px-4 py-3 font-semibold text-[#0d1e46] wrap-anywhere">
+                          {project.name}
                         </td>
-                        <td className="max-w-[220px] px-4 py-3 font-qasbyne text-[1rem] font-normal leading-tight text-[#0d1e46]">
-                          <span className="line-clamp-2">{project.name}</span>
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3">
-                          {project.type || "N/A"}
-                        </td>
-                        <td className="max-w-[140px] px-4 py-3">
-                          <span className="line-clamp-2">
-                            {project.rera_number || "N/A"}
-                          </span>
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3">
-                          {project.area || "N/A"}
-                        </td>
+                        <td className="min-w-[130px] px-4 py-3 wrap-anywhere">{project.builder || "N/A"}</td>
+                        {projectFacts(project).map(({ label, value }) => (
+                          <td key={label} className="min-w-[135px] px-4 py-3 wrap-anywhere">{value || "On request"}</td>
+                        ))}
                         <td className="px-4 py-3 text-center">
                           <span
                             className={[

@@ -1,7 +1,7 @@
 /**
  * Book visits API:
  *
- * - `POST /api/book-visits` — `createVisit` (first_name, last_name, email, phone_no, location, message, `upload_cv_file_id`, …)
+ * - `POST /api/book-visits` — `createVisit` (first_name, last_name, email, phone_no, message)
  * - `GET /api/book-visits?per_page=10` — `getAllVisits`
  * - `GET /api/book-visits/:id` — `getVisitById`
  */
@@ -21,9 +21,7 @@ export type CreateBookVisitPayload = {
   last_name: string | null;
   email: string;
   phone_no: string;
-  location: string | null;
   message: string | null;
-  upload_cv_file_id: number | null;
 };
 
 export type BookVisitRecord = {
@@ -32,9 +30,7 @@ export type BookVisitRecord = {
   last_name: string | null;
   email: string;
   phone_no: string;
-  location: string | null;
   message: string | null;
-  cv_file_url: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -46,7 +42,7 @@ export type BookVisitCreateResponse = {
 };
 
 /** `POST /api/book-visits` */
-export function createVisit(payload: CreateBookVisitPayload | object) {
+export function createVisit(payload: CreateBookVisitPayload) {
   return axiosInstance
     .post<BookVisitCreateResponse>("/book-visits", payload, {
       headers: { "Content-Type": "application/json" },

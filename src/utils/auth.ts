@@ -22,5 +22,11 @@ export function login(): void {
  */
 export function logout(): void {
   if (typeof window === "undefined") return;
+  localStorage.removeItem("careerToken");
   localStorage.removeItem(IS_LOGGED_IN_KEY);
+}
+
+export function careerAdminHeaders() {
+  const token = localStorage.getItem("careerToken");
+  return token ? { Authorization: `Bearer ${token}` } : {};
 }

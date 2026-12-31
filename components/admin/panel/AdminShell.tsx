@@ -6,7 +6,7 @@ import { AdminSidebar } from "@/components/admin/panel/AdminSidebar";
 import { AdminTopbar } from "@/components/admin/panel/AdminTopbar";
 import { AdminPageContainer } from "@/components/admin/panel/AdminPageContainer";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export function AdminShell({
   children,
@@ -16,9 +16,31 @@ export function AdminShell({
   const pathname = usePathname();
   const prefersReducedMotion = useReducedMotion();
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(true);
-  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [mobileSidebarPath, setMobileSidebarPath] = useState<string | null>(null);
+  const isMobileSidebarOpen = mobileSidebarPath === pathname;
 
-  const pageConfig = pathname.startsWith("/admin/book-visits")
+  if (mobileSidebarPath !== null && !isMobileSidebarOpen) {
+    setMobileSidebarPath(null);
+  }
+
+  function toggleSidebar() {
+    if (window.innerWidth < 1024) {
+      setMobileSidebarPath(isMobileSidebarOpen ? null : pathname);
+      return;
+    }
+    setIsSidebarExpanded(current => !current);
+  }
+
+  const pageConfig = pathname.startsWith("/admin/case-studies")
+    ? { title: "Case Studies", searchPlaceholder: "Search case studies..." }
+    : pathname.startsWith("/admin/career-openings")
+    ? { title: "Job Openings", searchPlaceholder: "Search openings..." }
+    : pathname.startsWith("/admin/career-applications")
+    ? {
+      title: "Career Applications",
+      searchPlaceholder: "Search applications...",
+    }
+    : pathname.startsWith("/admin/book-visits")
     ? {
       title: "Book Visits",
       searchPlaceholder: "Search visits...",
@@ -55,10 +77,6 @@ export function AdminShell({
             searchPlaceholder: "Search projects...",
           };
 
-  useEffect(() => {
-    setIsMobileSidebarOpen(false);
-  }, [pathname]);
-
   return (
     <div
       className={cn(
@@ -71,28 +89,16 @@ export function AdminShell({
       <AdminSidebar
         isExpanded={isSidebarExpanded}
         isMobileOpen={isMobileSidebarOpen}
-        onToggleSidebar={() => {
-          if (typeof window !== "undefined" && window.innerWidth < 1024) {
-            setIsMobileSidebarOpen((current) => !current);
-            return;
-          }
-          setIsSidebarExpanded((current) => !current);
-        }}
+        onToggleSidebar={toggleSidebar}
         isSidebarOpen={isSidebarExpanded || isMobileSidebarOpen}
-        onCloseMobile={() => setIsMobileSidebarOpen(false)}
+        onCloseMobile={() => setMobileSidebarPath(null)}
       />
 
       <div className="min-w-0">
         <AdminTopbar
           title={pageConfig.title}
           searchPlaceholder={pageConfig.searchPlaceholder}
-          onToggleSidebar={() => {
-            if (typeof window !== "undefined" && window.innerWidth < 1024) {
-              setIsMobileSidebarOpen((current) => !current);
-              return;
-            }
-            setIsSidebarExpanded((current) => !current);
-          }}
+          onToggleSidebar={toggleSidebar}
           isSidebarOpen={isSidebarExpanded || isMobileSidebarOpen}
         />
         <AnimatePresence mode="wait" initial={false}>

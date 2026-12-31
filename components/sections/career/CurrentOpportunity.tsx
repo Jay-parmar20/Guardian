@@ -1,94 +1,10 @@
 "use client";
 
 import { ScrollReveal } from "@/components/animations/ScrollReveal";
-import { OPEN_CAREER_MODAL_EVENT } from "@/components/career/AutoCareerApplicationModal";
+import { getOpenings, type CareerOpening as Opportunity } from "@/src/api/services/careerOpeningService";
 import { Container } from "@/components/common/Container";
 import { cn } from "@/utils/cn";
 import { useEffect, useState } from "react";
-
-type Opportunity = {
-	id: string;
-	title: string;
-	type: string;
-	description: string;
-	location: string;
-	href: string;
-};
-
-const OPPORTUNITIES: Opportunity[] = [
-	{
-		id: "1",
-		title: "Financial Analyst",
-		type: "Remote",
-		description:
-			"Analyze financial data, prepare reports, and support strategic decision-making for real estate investments.",
-		location: "Andheri East, Mumbai",
-		href: "/contact",
-	},
-	{
-		id: "2",
-		title: "Financial Analyst",
-		type: "Full-time",
-		description:
-			"Lead sales teams, drive revenue growth, and manage key client relationships across premium real estate projects.",
-		location: "Bandra West, Mumbai",
-		href: "/contact",
-	},
-	{
-		id: "3",
-		title: "Financial Analyst",
-		type: "Full-time",
-		description:
-			"Conduct market research, valuation analysis, and due diligence for residential and commercial properties.",
-		location: "Powai, Mumbai",
-		href: "/contact",
-	},
-	{
-		id: "4",
-		title: "Financial Analyst",
-		type: "Hybrid",
-		description:
-			"Develop and execute marketing campaigns for premium real estate brands across digital and offline channels.",
-		location: "Worli, Mumbai",
-		href: "/contact",
-	},
-	{
-		id: "5",
-		title: "Financial Analyst",
-		type: "Full-time",
-		description:
-			"Build and manage channel partner networks, drive business development, and maximize project reach.",
-		location: "Pune, Maharashtra",
-		href: "/contact",
-	},
-	{
-		id: "6",
-		title: "Financial Analyst",
-		type: "Full-time",
-		description:
-			"Partner with leadership to drive talent strategy, employee engagement, and organizational development.",
-		location: "Andheri East, Mumbai",
-		href: "/contact",
-	},
-	{
-		id: "7",
-		title: "Digital Marketing Lead",
-		type: "Remote",
-		description:
-			"Own digital marketing strategy including SEO, SEM, social media, and performance marketing for real estate.",
-		location: "BKC, Mumbai",
-		href: "/contact",
-	},
-	{
-		id: "8",
-		title: "Operations Executive",
-		type: "Full-time",
-		description:
-			"Streamline operations, manage vendor relationships, and ensure seamless project execution across sites.",
-		location: "Thane, Maharashtra",
-		href: "/contact",
-	},
-];
 
 const CARD_GAP = 20;
 
@@ -145,7 +61,7 @@ function ApplyArrow() {
 /*                              Opportunity Card                              */
 /* -------------------------------------------------------------------------- */
 
-function OpportunityCard({ job }: { job: Opportunity }) {
+function OpportunityCard({ job, onApply }: { job: Opportunity; onApply: () => void }) {
 	return (
 		<article
 			className={cn(
@@ -196,7 +112,7 @@ function OpportunityCard({ job }: { job: Opportunity }) {
 			{/* Apply button */}
 			<button
 				type="button"
-				onClick={() => window.dispatchEvent(new Event(OPEN_CAREER_MODAL_EVENT))}
+				onClick={onApply}
 				className={cn(
 					"absolute bottom-0 left-0",
 					"flex h-[54px] w-full items-center justify-center sm:h-[60px]",
@@ -289,8 +205,23 @@ function CarouselArrow({
 /*                            Current Opportunity                             */
 /* -------------------------------------------------------------------------- */
 
-export function CurrentOpportunity() {
-	const [currentIndex, setCurrentIndex] = useState(0);
+export function CurrentOpportunity({ onApply }: {
+	onApply?: (job: Opportunity, jobs: Opportunity[]) => void;
+}) {
+	const [jobs, setJobs] = useState<Opportunity[]>([]);
+	const [status, setStatus] = useState("Loading opportunities...");
+	useEffect(() => {
+		let active = true;
+		getOpenings().then(rows => {
+			if (!active) return;
+			setJobs(rows);
+			setStatus("No current openings.");
+		}).catch(() => {
+			if (active) setStatus("Unable to load openings. Please try again later.");
+		});
+		return () => { active = false; };
+	}, []);
+	const [requestedIndex, setCurrentIndex] = useState(0);
 	const [itemsPerView, setItemsPerView] = useState(4);
 
 	/* Responsive card count */
@@ -316,15 +247,12 @@ export function CurrentOpportunity() {
 		};
 	}, []);
 
-	const maxIndex = Math.max(0, OPPORTUNITIES.length - itemsPerView);
+	const maxIndex = Math.max(0, jobs.length - itemsPerView);
 
-	/* Keep index valid after viewport changes */
-	useEffect(() => {
-		setCurrentIndex((current) => Math.min(current, maxIndex));
-	}, [maxIndex]);
+	const currentIndex = Math.min(requestedIndex, maxIndex);
 
 	const goPrev = () => {
-		setCurrentIndex((current) => Math.max(0, current - 1));
+		setCurrentIndex(Math.max(0, currentIndex - 1));
 	};
 
 	const goNext = () => {
@@ -359,7 +287,7 @@ export function CurrentOpportunity() {
 					</h2>
 				</ScrollReveal>
 
-				{/* Carousel area */}
+				{jobs.length === 0 ? <p role="status" className="mt-8 text-center">{status}</p> : (
 				<div className="relative mx-auto mt-8 max-w-[1196px] lg:mt-[50px]">
 					{/* Desktop LEFT arrow */}
 					<CarouselArrow
@@ -393,7 +321,7 @@ export function CurrentOpportunity() {
 								transform: `translateX(calc(-${translatePercent}% - ${translateGap}px))`,
 							}}
 						>
-							{OPPORTUNITIES.map((job) => (
+							{jobs.map((job) => (
 								<div
 									key={job.id}
 									className="min-w-0 shrink-0"
@@ -401,7 +329,7 @@ export function CurrentOpportunity() {
 										width: itemWidth,
 									}}
 								>
-									<OpportunityCard job={job} />
+									<OpportunityCard job={job} onApply={() => onApply ? onApply(job, jobs) : window.location.assign("/career")} />
 								</div>
 							))}
 						</div>
@@ -424,6 +352,8 @@ export function CurrentOpportunity() {
 						/>
 					</div>
 				</div>
+
+				)}
 
 				{/* Pagination dots */}
 				{totalPages > 1 && (

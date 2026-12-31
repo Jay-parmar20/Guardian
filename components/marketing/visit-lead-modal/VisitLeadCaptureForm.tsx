@@ -55,8 +55,6 @@ export function VisitLeadCaptureForm({ onSuccess }: VisitLeadCaptureFormProps) {
       last_name: form.lastName.trim() || null,
       email: form.email.trim(),
       phone_no: form.phone.trim(),
-      location: null,
-      upload_cv_file_id: null,
       message: form.message.trim() || null,
     };
 
